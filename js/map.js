@@ -52,40 +52,67 @@ window.SIDIF_MAP = {
 
   async loadMapData() {
     try {
-      // 1. Ambil data agregat wilayah
-      const respData = await fetch("data/data-wilayah.json");
-      const jsonWilayah = await respData.json();
+      // 1. Ambil data agregat wilayah (Prioritas: Objek Lokal Bebas CORS file://, fallback: fetch)
+      let jsonWilayah = window.DATA_WILAYAH_JATIM;
+      if (!jsonWilayah) {
+        try {
+          const respData = await fetch("data/data-wilayah.json");
+          jsonWilayah = await respData.json();
+        } catch (e) {
+          console.warn("fetch data-wilayah gagal (CORS file:// atau offline):", e);
+        }
+      }
       
-      this.regionsData = {};
-      this.rawMeta = jsonWilayah.meta;
-      this.wilayahList = jsonWilayah.wilayah;
-      jsonWilayah.wilayah.forEach(w => {
-        const kNama = w.nama.toLowerCase();
-        const kDisp = w.displayName.toLowerCase();
-        this.regionsData[kNama] = w;
-        this.regionsData[kDisp] = w;
-        if (kNama === "kota batu" || kDisp === "kota batu") {
-          this.regionsData["batu"] = w;
+      if (jsonWilayah) {
+        this.regionsData = {};
+        this.rawMeta = jsonWilayah.meta;
+        this.wilayahList = jsonWilayah.wilayah;
+        jsonWilayah.wilayah.forEach(w => {
+          const kNama = w.nama.toLowerCase();
+          const kDisp = w.displayName.toLowerCase();
+          this.regionsData[kNama] = w;
+          this.regionsData[kDisp] = w;
+          if (kNama === "kota batu" || kDisp === "kota batu") {
+            this.regionsData["batu"] = w;
+          }
+        });
+      }
+
+      // 2. Ambil berkas GeoJSON batas 38 Kab/Kota Jawa Timur (Prioritas: Objek Lokal Bebas CORS file://, fallback: fetch)
+      let geoJsonData = window.GEOJSON_JATIM;
+      if (!geoJsonData) {
+        try {
+          const respGeo = await fetch("data/jatim-kabkota.geojson");
+          geoJsonData = await respGeo.json();
+        } catch (e) {
+          console.warn("fetch geojson gagal (CORS file:// atau offline):", e);
         }
-      });
+      }
 
-      // 2. Ambil berkas GeoJSON batas 38 Kab/Kota Jawa Timur
-      const respGeo = await fetch("data/jatim-kabkota.geojson");
-      const geoJsonData = await respGeo.json();
+      if (geoJsonData && this.mapInstance) {
+        const self = this;
+        this.geoJsonLayer = L.geoJSON(geoJsonData, {
+          style: function(feature) {
+            return self.getFeatureStyle(feature);
+          },
+          onEachFeature: function(feature, layer) {
+            self.bindFeatureEvents(feature, layer);
+          }
+        });
+        this.geoJsonLayer.addTo(this.mapInstance);
 
-      const self = this;
-      this.geoJsonLayer = L.geoJSON(geoJsonData, {
-        style: function(feature) {
-          return self.getFeatureStyle(feature);
-        },
-        onEachFeature: function(feature, layer) {
-          self.bindFeatureEvents(feature, layer);
+        // Sesuaikan tampilan agar pas di tengah seluruh wilayah Jawa Timur
+        if (this.geoJsonLayer && typeof this.geoJsonLayer.getBounds === "function") {
+          const bounds = this.geoJsonLayer.getBounds();
+          if (bounds && typeof bounds.isValid === "function" && bounds.isValid()) {
+            this.mapInstance.fitBounds(bounds, { padding: [15, 15] });
+          }
         }
-      }).addTo(this.mapInstance);
 
-      // Default kartu samping: Ringkasan Jawa Timur & perbarui legenda
-      this.showProvinceSummaryCard();
-      this.updateLegendCounts();
+        // Default kartu samping: Ringkasan Jawa Timur & perbarui legenda
+        this.showProvinceSummaryCard();
+        this.updateLegendCounts();
+      }
 
     } catch (err) {
       console.error("Gagal memuat peta Jawa Timur:", err);
@@ -174,7 +201,9 @@ window.SIDIF_MAP = {
   // Tampilkan Kartu Ringkasan Seluruh Provinsi Jawa Timur
   showProvinceSummaryCard() {
     const dataProvinsi = this.getRegionMetrics("Seluruh Jawa Timur");
-    window.SIDIF_APP.updateRegionDetailCard(dataProvinsi, "Seluruh Jawa Timur (Provinsi)");
+    if (window.SIDIF_APP && typeof window.SIDIF_APP.updateRegionDetailCard === "function") {
+      window.SIDIF_APP.updateRegionDetailCard(dataProvinsi, "Seluruh Jawa Timur (Provinsi)");
+    }
   },
 
   // Fokus atau Zoom ke Wilayah Tertentu dari Dropdown
