@@ -22,6 +22,10 @@ window.SIDIF_CHARTS = {
   },
 
   renderAllCharts(filteredCases = null) {
+    if (typeof Chart === "undefined") {
+      console.warn("Chart.js belum siap atau sedang offline. Visualisasi grafik ditunda.");
+      return;
+    }
     const cases = filteredCases || window.SIDIF_STORE.getCases({ statusAdmin: "Terverifikasi" });
     this.renderEpiCurve(cases);
     this.renderStackedImunisasiUmur(cases);

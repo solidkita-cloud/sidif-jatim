@@ -14,6 +14,18 @@ window.SIDIF_MAP = {
     const container = document.getElementById(containerId);
     if (!container) return;
 
+    if (typeof L === "undefined") {
+      console.warn("Leaflet belum siap atau sedang offline.");
+      container.innerHTML = `
+        <div class="h-full min-h-[350px] flex flex-col items-center justify-center p-6 text-center bg-slate-100 rounded-2xl border border-slate-200">
+          <div class="w-12 h-12 rounded-full bg-emerald-100 text-[#0F7A4F] flex items-center justify-center mb-3 text-xl font-black">🗺️</div>
+          <h4 class="font-bold text-slate-800 text-sm mb-1">Peta Interaktif 38 Kab/Kota</h4>
+          <p class="text-xs text-slate-500 max-w-sm">Peta memerlukan file Leaflet yang berada di folder <code>vendor/leaflet.js</code>.</p>
+        </div>
+      `;
+      return;
+    }
+
     if (this.mapInstance) {
       this.mapInstance.remove();
       this.mapInstance = null;
