@@ -11,6 +11,7 @@ window.SIDIF_APP = {
   currentPage: 1,
   pageSize: 25,
   pendingFormData: null,
+  splashInterval: null,
 
   init() {
     this.applySettings();
@@ -24,16 +25,71 @@ window.SIDIF_APP = {
     if (window.SIDIF_CLOUD) {
       window.SIDIF_CLOUD.init();
     }
+    this.initSplash();
+  },
+
+  // Splash Screen Otomatis (3.6 Detik Transisi Halus)
+  initSplash() {
+    const splashEl = document.getElementById("view-welcome");
+    if (!splashEl) return;
+
+    if (this.splashInterval) {
+      clearInterval(this.splashInterval);
+      this.splashInterval = null;
+    }
+
+    splashEl.classList.remove("hidden", "opacity-0", "pointer-events-none");
+
+    const barEl = document.getElementById("splash-progress-bar");
+    const timerTextEl = document.getElementById("splash-timer-text");
+    if (barEl) barEl.style.width = "0%";
+    if (timerTextEl) timerTextEl.innerText = "4s";
+
+    const totalDuration = 3600; // 3.6 detik
+    const startTime = Date.now();
+
+    this.splashInterval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(100, Math.round((elapsed / totalDuration) * 100));
+      if (barEl) barEl.style.width = progress + "%";
+      if (timerTextEl) {
+        const remainingSec = Math.max(0, Math.ceil((totalDuration - elapsed) / 1000));
+        timerTextEl.innerText = remainingSec + "s";
+      }
+      if (elapsed >= totalDuration) {
+        clearInterval(this.splashInterval);
+        this.splashInterval = null;
+        this.dismissSplash();
+      }
+    }, 40);
+  },
+
+  dismissSplash() {
+    if (this.splashInterval) {
+      clearInterval(this.splashInterval);
+      this.splashInterval = null;
+    }
+    const splashEl = document.getElementById("view-welcome");
+    if (splashEl && !splashEl.classList.contains("hidden")) {
+      splashEl.classList.add("opacity-0", "transition-opacity", "duration-700", "pointer-events-none");
+      setTimeout(() => {
+        splashEl.classList.add("hidden");
+        splashEl.classList.remove("opacity-0", "transition-opacity", "duration-700", "pointer-events-none");
+        this.showView("dashboard");
+      }, 650);
+    } else {
+      this.showView("dashboard");
+    }
   },
 
   // Terapkan Pengaturan Identitas Situs
   applySettings() {
     const settings = window.SIDIF_STORE.getSettings();
     const siteName = "E-SIDIF";
-    const subTitle = "ELEKTRONIK SIMULASI DIFTERI";
+    const subTitle = "ELEKTRONIK SISTEM INFORMASI DIFTERI";
     document.querySelectorAll(".site-name-display").forEach(el => el.innerText = siteName);
     document.querySelectorAll(".site-subtitle-display").forEach(el => el.innerText = subTitle);
-    document.title = `${siteName} — Elektronik Simulasi Difteri Jawa Timur`;
+    document.title = `${siteName} — Elektronik Sistem Informasi Difteri Jawa Timur`;
   },
 
   // Navigasi Tampilan Antarmuka
@@ -1183,9 +1239,9 @@ window.SIDIF_APP = {
       }
     }
 
-    const selRegion = filterRegionEl ? filterRegionEl.value : "all";
-    const query = searchInputEl ? searchInputEl.value.trim().toLowerCase() : "";
-    const sizeVal = pageSizeEl ? pageSizeEl.value : "25";
+    const selRegion = (filterRegionEl && filterRegionEl.value) ? filterRegionEl.value : "all";
+    const query = (searchInputEl && searchInputEl.value) ? searchInputEl.value.trim().toLowerCase() : "";
+    const sizeVal = (pageSizeEl && pageSizeEl.value) ? pageSizeEl.value : "25";
 
     let cases = window.SIDIF_STORE.getCases();
 
