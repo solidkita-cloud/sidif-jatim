@@ -136,7 +136,7 @@ window.SIDIF_APP = {
 
     // Tutup sidebar di layar mobile setelah memilih menu
     const sidebar = document.getElementById("app-sidebar");
-    if (sidebar && window.innerWidth < 1024 && !sidebar.classList.contains("hidden")) {
+    if (sidebar && window.innerWidth < 768 && !sidebar.classList.contains("hidden")) {
       sidebar.classList.add("hidden");
     }
 
