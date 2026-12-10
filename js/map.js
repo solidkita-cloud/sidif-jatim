@@ -7,8 +7,12 @@
 window.SIDIF_MAP = {
   mapInstance: null,
   geoJsonLayer: null,
+  kecamatanLayerGroup: null,
   regionsData: {},
   selectedLayer: null,
+  activeRegionName: "Jawa Timur",
+  activeFilterYear: "2026",
+  activeFilterMonth: "all",
 
   async init(containerId = "map-container") {
     const container = document.getElementById(containerId);
@@ -31,14 +35,17 @@ window.SIDIF_MAP = {
       this.mapInstance = null;
     }
 
-    // Koordinat Pusat Jawa Timur [-7.75, 112.5]
+    // Koordinat Pusat Jawa Timur [-7.75, 112.5] dengan preferCanvas agar tajam & offline-friendly
     this.mapInstance = L.map(containerId, {
       center: [-7.75, 112.5],
       zoom: 8,
       minZoom: 7,
-      maxZoom: 12,
-      scrollWheelZoom: true
+      maxZoom: 13,
+      scrollWheelZoom: true,
+      preferCanvas: true
     });
+
+    this.kecamatanLayerGroup = L.layerGroup().addTo(this.mapInstance);
 
     // Tile basemap minimalis bersih (Esri World Light Gray Canvas - 100% Bebas API Key)
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
@@ -206,17 +213,29 @@ window.SIDIF_MAP = {
     }
   },
 
-  // Fokus atau Zoom ke Wilayah Tertentu dari Dropdown
+  // Fokus atau Zoom ke Wilayah Tertentu dari Dropdown (Multi-Level: Provinsi vs Kab/Kota + Kecamatan)
   focusRegion(regionName) {
     if (!this.geoJsonLayer || !this.mapInstance) return;
+    this.activeRegionName = regionName || "Jawa Timur";
+
+    if (this.kecamatanLayerGroup) {
+      this.kecamatanLayerGroup.clearLayers();
+    }
+    const kecPanel = document.getElementById("map-kecamatan-panel");
 
     if (!regionName || regionName === "all" || regionName === "Jawa Timur" || regionName === "Provinsi Jawa Timur") {
+      this.activeRegionName = "Jawa Timur";
       this.mapInstance.closePopup();
-      this.mapInstance.setView([-7.75, 112.5], 8);
+      if (this.geoJsonLayer.getBounds().isValid()) {
+        this.mapInstance.fitBounds(this.geoJsonLayer.getBounds(), { padding: [15, 15] });
+      } else {
+        this.mapInstance.setView([-7.75, 112.5], 8);
+      }
       if (this.selectedLayer) {
         this.geoJsonLayer.resetStyle(this.selectedLayer);
         this.selectedLayer = null;
       }
+      if (kecPanel) kecPanel.classList.add("hidden");
       this.showProvinceSummaryCard();
       return;
     }
@@ -247,17 +266,247 @@ window.SIDIF_MAP = {
 
       this.mapInstance.fitBounds(targetLayer.getBounds(), {
         padding: [40, 40],
-        maxZoom: 10
+        maxZoom: 11
       });
 
       const displayName = targetLayer.feature.properties.displayName || targetLayer.feature.properties.name;
       const data = self.getRegionMetrics(displayName);
-      window.SIDIF_APP.updateRegionDetailCard(data, displayName);
+      if (window.SIDIF_APP && window.SIDIF_APP.updateRegionDetailCard) {
+        window.SIDIF_APP.updateRegionDetailCard(data, displayName);
+      }
+      this.renderKecamatanBreakdown(displayName, targetLayer);
+    }
+  },
+
+  // Render Sebaran Tingkat Kecamatan Saat Memilih Level Kabupaten/Kota
+  renderKecamatanBreakdown(kabDisplayName, targetLayer) {
+    const kecPanel = document.getElementById("map-kecamatan-panel");
+    const kecListEl = document.getElementById("map-kecamatan-list");
+    const kecCountEl = document.getElementById("map-kecamatan-count");
+
+    const allCases = window.SIDIF_STORE ? window.SIDIF_STORE.getCases({ statusAdmin: "Terverifikasi" }) : [];
+    const cleanTarget = (kabDisplayName || "").replace(/^Kabupaten\s+/i, "").replace(/^Kota\s+/i, "").trim().toLowerCase();
+
+    const filtered = allCases.filter(c => {
+      const cKab = (c.kabupaten || "").replace(/^Kabupaten\s+/i, "").replace(/^Kota\s+/i, "").trim().toLowerCase();
+      if (cKab !== cleanTarget && !cKab.includes(cleanTarget)) return false;
+      if (!c.tanggalOnset) return false;
+      const d = new Date(c.tanggalOnset);
+      const matchYear = (!this.activeFilterYear || this.activeFilterYear === "all") ? true : d.getFullYear().toString() === this.activeFilterYear.toString();
+      const matchMonth = (!this.activeFilterMonth || this.activeFilterMonth === "all") ? true : (d.getMonth() + 1).toString() === this.activeFilterMonth.toString();
+      return matchYear && matchMonth;
+    });
+
+    const kecMap = {};
+    filtered.forEach(c => {
+      const kName = (c.kecamatan || "Belum Tercatat").trim() || "Belum Tercatat";
+      if (!kecMap[kName]) {
+        kecMap[kName] = { name: kName, kasus: 0, positif: 0, kontak: 0 };
+      }
+      kecMap[kName].kasus += 1;
+      if (c.hasilKultur === "Positif" || c.klasifikasiKlinis === "Difteri Konfirmasi Lab" || c.klasifikasiKlinis === "Konfirmasi Lab") {
+        kecMap[kName].positif += 1;
+      }
+      kecMap[kName].kontak += (c.totalKontak || 0);
+    });
+
+    const kecArr = Object.values(kecMap).sort((a, b) => b.kasus - a.kasus);
+
+    if (kecPanel) {
+      kecPanel.classList.remove("hidden");
+    }
+    if (kecCountEl) {
+      kecCountEl.innerText = `${kecArr.length} Kec. Terdampak`;
+    }
+    if (kecListEl) {
+      if (kecArr.length === 0) {
+        kecListEl.innerHTML = `<p class="text-slate-500 italic py-1">Tidak ada kasus tercatat per kecamatan pada periode ini.</p>`;
+      } else {
+        kecListEl.innerHTML = kecArr.map((k, idx) => `
+          <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded border border-emerald-200/80">
+            <span class="font-bold text-slate-800">${idx + 1}. Kec. ${k.name}</span>
+            <span class="text-[10px] font-bold">
+              <span class="text-slate-800">${k.kasus} Kasus</span>
+              ${k.positif > 0 ? `<span class="text-red-600 ml-1">(${k.positif} Lab+)</span>` : ''}
+            </span>
+          </div>
+        `).join("");
+      }
+    }
+
+    // Tambahkan titik penanda (circleMarker) Kecamatan di dalam batas poligon Kab/Kota
+    if (this.kecamatanLayerGroup && targetLayer && typeof targetLayer.getBounds === "function" && kecArr.length > 0) {
+      this.kecamatanLayerGroup.clearLayers();
+      const bounds = targetLayer.getBounds();
+      const sw = bounds.getSouthWest();
+      const ne = bounds.getNorthEast();
+      const cLat = (sw.lat + ne.lat) / 2;
+      const cLng = (sw.lng + ne.lng) / 2;
+      const spanLat = Math.max(0.02, (ne.lat - sw.lat) * 0.48);
+      const spanLng = Math.max(0.02, (ne.lng - sw.lng) * 0.48);
+
+      kecArr.forEach((k, i) => {
+        // Deterministik hash offset di dalam batas kab/kota agar sebaran kecamatan terbaca rapi
+        let hash = 0;
+        for (let j = 0; j < k.name.length; j++) hash = (hash * 31 + k.name.charCodeAt(j)) % 997;
+        const angle = ((hash + i * 73) % 360) * (Math.PI / 180);
+        const radiusFactor = kecArr.length === 1 ? 0 : (0.18 + ((hash % 45) / 100));
+        const ptLat = cLat + Math.sin(angle) * spanLat * radiusFactor;
+        const ptLng = cLng + Math.cos(angle) * spanLng * radiusFactor;
+
+        const marker = L.circleMarker([ptLat, ptLng], {
+          radius: Math.min(16, 6 + k.kasus * 1.3),
+          color: "#FFFFFF",
+          weight: 2,
+          fillColor: k.positif > 0 ? "#991B1B" : "#D97706",
+          fillOpacity: 0.92
+        });
+        marker.bindTooltip(`<strong>Kec. ${k.name}</strong><br>Kasus: ${k.kasus} | Positif Lab: ${k.positif}<br>Kontak Erat: ${k.kontak}`, { direction: "top" });
+        marker.addTo(this.kecamatanLayerGroup);
+      });
+    }
+  },
+
+  // Generate Snapshot Peta Bersih Offline-Ready (PNG DataURL) untuk Export Slide PPT / PDF
+  // Otomatis menyesuaikan filter aktif: Seluruh Jawa Timur ATAU Kabupaten/Kota terpilih (+ titik Kecamatan)
+  captureSnapshotPng(regionName) {
+    try {
+      const geoData = window.GEOJSON_JATIM;
+      if (!geoData || !geoData.features) return null;
+
+      const width = 900;
+      const height = 460;
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#F8FAFC";
+      ctx.fillRect(0, 0, width, height);
+
+      const isProvince = (!regionName || regionName === "all" || regionName === "Jawa Timur" || regionName === "Provinsi Jawa Timur");
+      const cleanTarget = (regionName || "").replace(/^Kabupaten\s+/i, "").replace(/^Kota\s+/i, "").trim().toLowerCase();
+
+      const targetFeatures = isProvince
+        ? geoData.features
+        : geoData.features.filter(f => {
+            const disp = (f.properties.displayName || f.properties.name || "").toLowerCase();
+            const cln = disp.replace(/^kabupaten\s+/i, "").replace(/^kota\s+/i, "").trim();
+            return cln === cleanTarget || disp === regionName.toLowerCase();
+          });
+
+      const drawFeatures = targetFeatures.length > 0 ? targetFeatures : geoData.features;
+
+      let minLng = Infinity, maxLng = -Infinity, minLat = Infinity, maxLat = -Infinity;
+      const collectRings = (feat) => {
+        const g = feat.geometry;
+        if (!g) return [];
+        if (g.type === "Polygon") return g.coordinates;
+        if (g.type === "MultiPolygon") {
+          const all = [];
+          g.coordinates.forEach(p => p.forEach(r => all.push(r)));
+          return all;
+        }
+        return [];
+      };
+
+      drawFeatures.forEach(f => {
+        collectRings(f).forEach(ring => {
+          ring.forEach(([lng, lat]) => {
+            if (lng < minLng) minLng = lng;
+            if (lng > maxLng) maxLng = lng;
+            if (lat < minLat) minLat = lat;
+            if (lat > maxLat) maxLat = lat;
+          });
+        });
+      });
+
+      const pad = 34;
+      const spanLng = Math.max(0.05, maxLng - minLng);
+      const spanLat = Math.max(0.05, maxLat - minLat);
+      const scale = Math.min((width - pad * 2) / spanLng, (height - pad * 2) / spanLat);
+      const offsetX = (width - spanLng * scale) / 2;
+      const offsetY = (height - spanLat * scale) / 2;
+
+      const project = ([lng, lat]) => [
+        offsetX + (lng - minLng) * scale,
+        offsetY + (maxLat - lat) * scale
+      ];
+
+      // Gambar poligon wilayah
+      drawFeatures.forEach(f => {
+        const style = this.getFeatureStyle(f);
+        ctx.fillStyle = style.fillColor || "#FFFFFF";
+        ctx.strokeStyle = isProvince ? (style.color || "#64748B") : "#0F7A4F";
+        ctx.lineWidth = isProvince ? 1.2 : 2.5;
+        collectRings(f).forEach(ring => {
+          ctx.beginPath();
+          ring.forEach((pt, idx) => {
+            const [x, y] = project(pt);
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+      });
+
+      // Jika level Kab/Kota: tambahkan titik & label Kecamatan
+      if (!isProvince) {
+        const allCases = window.SIDIF_STORE ? window.SIDIF_STORE.getCases({ statusAdmin: "Terverifikasi" }) : [];
+        const filtered = allCases.filter(c => {
+          const cKab = (c.kabupaten || "").replace(/^Kabupaten\s+/i, "").replace(/^Kota\s+/i, "").trim().toLowerCase();
+          return cKab === cleanTarget || cKab.includes(cleanTarget);
+        });
+        const kecMap = {};
+        filtered.forEach(c => {
+          const kName = (c.kecamatan || "Belum Tercatat").trim() || "Belum Tercatat";
+          if (!kecMap[kName]) kecMap[kName] = { name: kName, kasus: 0, positif: 0 };
+          kecMap[kName].kasus += 1;
+          if (c.hasilKultur === "Positif" || c.klasifikasiKlinis === "Difteri Konfirmasi Lab") kecMap[kName].positif += 1;
+        });
+        const kecArr = Object.values(kecMap);
+        const cLat = (minLat + maxLat) / 2;
+        const cLng = (minLng + maxLng) / 2;
+        kecArr.forEach((k, i) => {
+          let hash = 0;
+          for (let j = 0; j < k.name.length; j++) hash = (hash * 31 + k.name.charCodeAt(j)) % 997;
+          const angle = ((hash + i * 73) % 360) * (Math.PI / 180);
+          const rf = kecArr.length === 1 ? 0 : (0.15 + ((hash % 35) / 100));
+          const [px, py] = project([cLng + Math.cos(angle) * spanLng * 0.45 * rf, cLat + Math.sin(angle) * spanLat * 0.45 * rf]);
+          ctx.beginPath();
+          ctx.arc(px, py, Math.min(18, 8 + k.kasus * 1.4), 0, Math.PI * 2);
+          ctx.fillStyle = k.positif > 0 ? "#991B1B" : "#D97706";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.stroke();
+
+          ctx.fillStyle = "#0F172A";
+          ctx.font = "bold 12px sans-serif";
+          ctx.fillText(`Kec. ${k.name} (${k.kasus})`, px + 14, py + 4);
+        });
+      }
+
+      // Label judul kecil di pojok kiri atas gambar peta
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.fillRect(12, 12, 340, 28);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText(isProvince ? "Peta Sebaran KLB Difteri - Provinsi Jawa Timur" : `Peta Sebaran Kecamatan - ${regionName}`, 22, 30);
+
+      return canvas.toDataURL("image/png");
+    } catch (e) {
+      console.warn("Snapshot map error:", e);
+      return null;
     }
   },
 
   // Perbarui Warna Peta Saat Filter Tahun & Bulan Berubah
   applyFilter(year, month) {
+    this.activeFilterYear = year || "2026";
+    this.activeFilterMonth = month || "all";
     if (!this.geoJsonLayer) return;
 
     // Reset hitungan kasus pada setiap wilayah

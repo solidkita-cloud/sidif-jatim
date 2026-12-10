@@ -3,8 +3,8 @@
  * Sesuai PRD v2.0 & Instruksi Pengguna
  */
 window.SIDIF_CONFIG = {
-  namaSitus: "SIDIF",
-  subJudul: "Sistem Data Imunisasi & Surveilans Difteri Jawa Timur",
+  namaSitus: "E-SIDIF",
+  subJudul: "Elektronik Sistem Informasi Difteri",
   instansi: "Dinas Kesehatan Provinsi Jawa Timur",
   version: "2.0.0",
   geojsonPath: "data/jatim-kabkota.geojson",
