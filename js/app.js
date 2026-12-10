@@ -12,8 +12,12 @@ window.SIDIF_APP = {
   pageSize: 25,
   pendingFormData: null,
   splashInterval: null,
+  isDataMasked: true,
+  maskUnlockedForSession: false,
+  showAdminPasswords: false,
 
   init() {
+    document.body.classList.add("font-mode-lg");
     this.applySettings();
     this.loadNotifications();
     const user = window.SIDIF_AUTH ? window.SIDIF_AUTH.getCurrentUser() : null;
@@ -25,10 +29,25 @@ window.SIDIF_APP = {
     if (window.SIDIF_CLOUD) {
       window.SIDIF_CLOUD.init();
     }
+
+    const params = new URLSearchParams(window.location.search || "");
+    if (params.get("mode") === "live") {
+      const targetReg = params.get("region");
+      const regSel = document.getElementById("dashboard-region-select");
+      if (targetReg && regSel) regSel.value = targetReg;
+      this.dismissSplash("dashboard");
+      setTimeout(() => {
+        if (window.SIDIF_AUTH && window.SIDIF_AUTH.getCurrentUser() && window.SIDIF_EXPORT) {
+          window.SIDIF_EXPORT.openSlidePdfPreview();
+        }
+      }, 800);
+      return;
+    }
+
     this.initSplash();
   },
 
-  // Splash Screen Otomatis (3.6 Detik Transisi Halus)
+  // Splash Screen Otomatis (5 Detik Transisi Halus + Tombol Klik Langsung)
   initSplash() {
     const splashEl = document.getElementById("view-welcome");
     if (!splashEl) return;
@@ -43,9 +62,9 @@ window.SIDIF_APP = {
     const barEl = document.getElementById("splash-progress-bar");
     const timerTextEl = document.getElementById("splash-timer-text");
     if (barEl) barEl.style.width = "0%";
-    if (timerTextEl) timerTextEl.innerText = "4s";
+    if (timerTextEl) timerTextEl.innerText = "5s";
 
-    const totalDuration = 3600; // 3.6 detik
+    const totalDuration = 5000; // 5 detik
     const startTime = Date.now();
 
     this.splashInterval = setInterval(() => {
@@ -59,12 +78,12 @@ window.SIDIF_APP = {
       if (elapsed >= totalDuration) {
         clearInterval(this.splashInterval);
         this.splashInterval = null;
-        this.dismissSplash();
+        this.dismissSplash("dashboard");
       }
     }, 40);
   },
 
-  dismissSplash() {
+  dismissSplash(targetView = "dashboard") {
     if (this.splashInterval) {
       clearInterval(this.splashInterval);
       this.splashInterval = null;
@@ -75,24 +94,25 @@ window.SIDIF_APP = {
       setTimeout(() => {
         splashEl.classList.add("hidden");
         splashEl.classList.remove("opacity-0", "transition-opacity", "duration-700", "pointer-events-none");
-        this.showView("dashboard");
+        this.showView(targetView || "dashboard");
       }, 650);
     } else {
-      this.showView("dashboard");
+      this.showView(targetView || "dashboard");
     }
   },
 
-  // Terapkan Pengaturan Identitas Situs
+  // Terapkan Pengaturan Identitas Situs (Default Font Dikunci Besar)
   applySettings() {
+    document.body.classList.add("font-mode-lg");
     const settings = window.SIDIF_STORE.getSettings();
-    const siteName = "E-SIDIF";
-    const subTitle = "ELEKTRONIK SISTEM INFORMASI DIFTERI";
+    const siteName = (settings && settings.appName) ? settings.appName : "E-SIDIF";
+    const subTitle = (settings && settings.welcomeText) ? settings.welcomeText : "ELEKTRONIK SISTEM INFORMASI DIFTERI";
     document.querySelectorAll(".site-name-display").forEach(el => el.innerText = siteName);
     document.querySelectorAll(".site-subtitle-display").forEach(el => el.innerText = subTitle);
     document.title = `${siteName} — Elektronik Sistem Informasi Difteri Jawa Timur`;
   },
 
-  // Navigasi Tampilan Antarmuka
+  // Navigasi Tampilan Antarmuka (Sidebar Kiri Sticky)
   showView(viewName) {
     // 1. Kunci Privasi: Akses ke Tabel Kasus & Form DIF-3 wajib login
     if (viewName === "table-data") {
@@ -114,11 +134,18 @@ window.SIDIF_APP = {
       target.classList.remove("hidden");
     }
 
+    // Tutup sidebar di layar mobile setelah memilih menu
+    const sidebar = document.getElementById("app-sidebar");
+    if (sidebar && window.innerWidth < 1024 && !sidebar.classList.contains("hidden")) {
+      sidebar.classList.add("hidden");
+    }
+
     window.scrollTo({ top: 0, behavior: "smooth" });
 
-    // Perbarui Tampilan Tab Navigasi Aktif
+    // Perbarui Tampilan Tab Navigasi Aktif di Sidebar Kiri Hitam
     const navMap = {
       "dashboard": "nav-dashboard",
+      "edukasi": "nav-edukasi",
       "table-data": "nav-table",
       "download-center": "nav-download",
       "form-input": "nav-worklist",
@@ -128,23 +155,25 @@ window.SIDIF_APP = {
     Object.entries(navMap).forEach(([v, id]) => {
       const btn = document.getElementById(id);
       if (!btn) return;
+      const isHidden = btn.classList.contains("hidden");
       if (v === viewName) {
         if (v === "admin") {
-          btn.className = "px-3 py-2 rounded-lg bg-purple-100 text-purple-900 font-black shadow-xs cursor-pointer transition";
+          btn.className = "w-full btn-compact text-left px-3 py-2.5 rounded-lg bg-purple-700 text-white font-black flex items-center gap-2 cursor-pointer transition";
         } else if (v === "form-input") {
-          btn.className = "px-3 py-2 bg-[#0F7A4F] text-white rounded-lg flex items-center gap-1.5 font-black shadow-xs cursor-pointer transition";
+          btn.className = "w-full btn-compact text-left px-3 py-2.5 rounded-lg bg-emerald-600 text-white font-black flex items-center gap-2 cursor-pointer transition";
         } else {
-          btn.className = "px-3 py-2 rounded-lg bg-emerald-100 text-[#0F7A4F] font-black shadow-xs flex items-center gap-1.5 cursor-pointer transition";
+          btn.className = "w-full btn-compact text-left px-3 py-2.5 rounded-lg bg-emerald-600 text-white font-black flex items-center gap-2 cursor-pointer transition";
         }
       } else {
         if (v === "admin") {
-          btn.className = "px-3 py-2 rounded-lg hover:bg-slate-100 text-purple-700 font-bold cursor-pointer transition";
+          btn.className = "w-full btn-compact text-left px-3 py-2.5 rounded-lg hover:bg-slate-800 text-purple-300 font-bold flex items-center gap-2 cursor-pointer transition";
         } else if (v === "form-input") {
-          btn.className = "px-3 py-2 bg-emerald-50 text-[#0F7A4F] rounded-lg hover:bg-emerald-100 flex items-center gap-1.5 font-bold cursor-pointer transition";
+          btn.className = "w-full btn-compact text-left px-3 py-2.5 rounded-lg bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 hover:bg-emerald-900 font-bold flex items-center gap-2 cursor-pointer transition";
         } else {
-          btn.className = "px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 flex items-center gap-1.5 cursor-pointer transition";
+          btn.className = "w-full btn-compact text-left px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 flex items-center gap-2 cursor-pointer transition";
         }
       }
+      if (isHidden) btn.classList.add("hidden");
     });
 
     if (viewName === "dashboard") {
@@ -158,6 +187,10 @@ window.SIDIF_APP = {
       }, 100);
     }
 
+    if (viewName === "download-center") {
+      this.updateDownloadCenterIndicators();
+    }
+
     if (viewName === "form-input") {
       this.setupFormForUser();
     }
@@ -168,11 +201,16 @@ window.SIDIF_APP = {
 
     if (viewName === "admin") {
       this.populateAdminAccountsDropdown();
+      this.renderAdminAccountsTable();
       this.renderAdminLogs();
+      const maskInput = document.getElementById("admin-mask-unlock-key");
+      if (maskInput && window.SIDIF_STORE) {
+        maskInput.value = window.SIDIF_STORE.getMaskUnlockKey();
+      }
     }
   },
 
-  // Atur Tampilan Login Header
+  // Atur Tampilan Login Sidebar & Kontrol Khusus Login (Export PPT/PDF, Tabel, Admin)
   updateAuthUi(user) {
     const loginBtn = document.getElementById("header-login-btn");
     const userBadge = document.getElementById("header-user-badge");
@@ -183,14 +221,17 @@ window.SIDIF_APP = {
     const onlineBadge = document.getElementById("online-users-badge");
     const notifDropdown = document.getElementById("notification-dropdown");
     const adminExportBtn = document.getElementById("header-admin-export-btn");
+    const dashboardExportBar = document.getElementById("dashboard-export-ppt-bar");
+    const loginLocPill = document.getElementById("user-login-location-pill");
 
-    const isSuperAdmin = user && (user.role === "superadmin" || user.username === "SIDIF_PROV");
+    const isSuperAdmin = user && (user.role === "superadmin" || user.role === "admin" || user.username === "SIDIF_PROV");
 
     if (user) {
       if (loginBtn) loginBtn.classList.add("hidden");
       if (userBadge) {
         userBadge.classList.remove("hidden");
         document.getElementById("user-display-name").innerText = `${user.username} (${user.region})`;
+        if (loginLocPill) loginLocPill.innerText = user.loginLocation || "Sesi Aktif";
         this.updateMyPresence("Online di Sistem");
       }
       if (navTable) navTable.classList.remove("hidden");
@@ -202,18 +243,22 @@ window.SIDIF_APP = {
         if (isSuperAdmin) adminExportBtn.classList.remove("hidden");
         else adminExportBtn.classList.add("hidden");
       }
+      if (dashboardExportBar) dashboardExportBar.classList.remove("hidden");
       if (notifContainer) notifContainer.classList.remove("hidden");
       if (onlineBadge) {
         onlineBadge.classList.remove("hidden");
         onlineBadge.classList.add("flex");
       }
     } else {
+      this.isDataMasked = true;
+      this.maskUnlockedForSession = false;
       if (loginBtn) loginBtn.classList.remove("hidden");
       if (userBadge) userBadge.classList.add("hidden");
       if (navTable) navTable.classList.add("hidden");
       if (navWorklist) navWorklist.classList.add("hidden");
       if (navAdmin) navAdmin.classList.add("hidden");
       if (adminExportBtn) adminExportBtn.classList.add("hidden");
+      if (dashboardExportBar) dashboardExportBar.classList.add("hidden");
       if (notifContainer) notifContainer.classList.add("hidden");
       if (onlineBadge) {
         onlineBadge.classList.add("hidden");
@@ -367,11 +412,19 @@ window.SIDIF_APP = {
     const adsCount = filteredCases.filter(c => c.adsDiberikan).length;
     const adsPct = totalKasus > 0 ? ((adsCount / totalKasus) * 100).toFixed(1) : "0.0";
 
-    // Hitung Positivity Rate: Positif Lab dibagi Hanya Kasus yang Diperiksa Spesimen Lab
-    // Yang tidak diperiksa lab TIDAK menjadi penyebut (masuk ke klasifikasi Kompatibel Klinis)
-    const labExaminedCases = filteredCases.filter(c => c.hasilKultur === "Positif" || c.hasilKultur === "Negatif" || c.hasilKulturHidung === "Positif" || c.hasilKulturHidung === "Negatif" || c.hasilKulturTenggorok === "Positif" || c.hasilKulturTenggorok === "Negatif" || (c.statusLab && c.statusLab !== "-") || (c.tanggalAmbilHidung && c.tanggalAmbilHidung !== "-") || (c.tanggalAmbilTenggorok && c.tanggalAmbilTenggorok !== "-"));
-    const totalLabExamined = Math.max(labExaminedCases.length, konfirmasi);
+    // Hitung Positivity Rate: Positif Lab dibagi Total Diperiksa Spesimen Bagian V
+    // Jika Bagian V kosong / Tidak Periksa, TIDAK masuk hitungan Diperiksa Spesimen
+    const labExaminedCases = filteredCases.filter(c =>
+      (window.SIDIF_FORMS && window.SIDIF_FORMS.isSpecimenExamined)
+        ? window.SIDIF_FORMS.isSpecimenExamined(c)
+        : (c.hasilKultur === "Positif" || c.hasilKultur === "Negatif")
+    );
+    const totalLabExamined = labExaminedCases.length;
     const pr = totalLabExamined > 0 ? ((konfirmasi / totalLabExamined) * 100).toFixed(1) : "0.0";
+
+    // Hitung Ketepatan Pelacakan (< 24 Jam)
+    const peOnTime = filteredCases.filter(c => (c.timelinessPE || "").includes("< 24") || (c.timelinessPE || "").includes("<24")).length;
+    const pePct = totalKasus > 0 ? ((peOnTime / totalKasus) * 100).toFixed(1) : "0.0";
 
     // Hitung Kontak Serumah
     let kr = 0, profKr = 0;
@@ -385,24 +438,28 @@ window.SIDIF_APP = {
     const kpiSubEl = document.getElementById("kpi-sub-kasus");
     const kpiPrEl = document.getElementById("kpi-pr");
     const kpiSubPrEl = document.getElementById("kpi-sub-pr");
+    const kpiTotalSpecEl = document.getElementById("kpi-total-spesimen");
     const kpiCfrEl = document.getElementById("kpi-cfr");
     const kpiSubCfrEl = document.getElementById("kpi-sub-cfr");
     const kpiAdsEl = document.getElementById("kpi-ads");
     const kpiSubAdsEl = document.getElementById("kpi-sub-ads");
     const kpiKontakEl = document.getElementById("kpi-kontak");
     const kpiSubKontakEl = document.getElementById("kpi-sub-kontak");
+    const kpiPeEl = document.getElementById("kpi-pe");
 
     const fmtKpi = (n) => (n || 0).toLocaleString("id-ID");
     if (kpiTotalEl) kpiTotalEl.innerHTML = `${fmtKpi(totalKasus)} <span class="text-xs font-normal text-slate-500">Kasus</span>`;
     if (kpiSubEl) kpiSubEl.innerText = `Positif: ${fmtKpi(konfirmasi)} Kasus`;
     if (kpiPrEl) kpiPrEl.innerText = `${pr}%`;
-    if (kpiSubPrEl) kpiSubPrEl.innerText = `${fmtKpi(konfirmasi)} Positif dari ${fmtKpi(totalLabExamined)} Diperiksa Lab`;
+    if (kpiSubPrEl) kpiSubPrEl.innerText = `${fmtKpi(konfirmasi)} Positif dari ${fmtKpi(totalLabExamined)} Diperiksa Spesimen`;
+    if (kpiTotalSpecEl) kpiTotalSpecEl.innerText = fmtKpi(totalLabExamined);
     if (kpiCfrEl) kpiCfrEl.innerText = `${cfr}%`;
     if (kpiSubCfrEl) kpiSubCfrEl.innerText = `${fmtKpi(meninggal)} Kasus Meninggal`;
     if (kpiAdsEl) kpiAdsEl.innerText = `${adsPct}%`;
     if (kpiSubAdsEl) kpiSubAdsEl.innerText = `${fmtKpi(adsCount)} dari ${fmtKpi(totalKasus)} Kasus Diberi ADS`;
     if (kpiKontakEl) kpiKontakEl.innerText = `${fmtKpi(kr)} Orang`;
     if (kpiSubKontakEl) kpiSubKontakEl.innerText = `${fmtKpi(profKr)} Diberi Profilaksis`;
+    if (kpiPeEl) kpiPeEl.innerText = `${pePct}%`;
 
     // Render Ulang Seluruh Grafik (Kurva M1-M43, Usia, Imunisasi, Gender, Kontak, ADS, CFR, Faskes, PE)
     if (window.SIDIF_CHARTS) {
@@ -691,38 +748,52 @@ window.SIDIF_APP = {
     }
   },
 
-  // Manajemen Baris Kontak Erat Dinamis (Form DIF-1 Halaman 3)
+  // Manajemen Baris Kontak Erat Dinamis (Form DIF-1 Halaman 3 — 4 Kategori Baku + Field Alamat)
+  normalizeContactCategory(rawHub) {
+    const h = (rawHub || "").toLowerCase();
+    if (h.includes("rumah") || h.includes("serumah")) return "Kontak Rumah";
+    if (h.includes("sekolah") || h.includes("kerja")) return "Kontak Sekolah/Kerja";
+    if (h.includes("tetangga") || h.includes("kt")) return "Kontak Tetangga (KT)";
+    if (h.includes("bermain") || h.includes("kb") || h.includes("sosial")) return "Kontak Bermain (KB)";
+    return "Kontak Rumah";
+  },
+
   addContactRow(contact = null) {
     const tbody = document.getElementById("contacts-entry-table-body");
     if (!tbody) return;
     const rowIdx = tbody.querySelectorAll("tr.contact-data-row").length + 1;
+    const stdHub = this.normalizeContactCategory(contact?.hubungan);
+    const defaultAlamat = contact?.alamat || (document.getElementById("form-alamat") ? document.getElementById("form-alamat").value.trim() : "");
     const tr = document.createElement("tr");
     tr.className = "contact-data-row border-b border-slate-200 hover:bg-slate-50";
     tr.innerHTML = `
       <td class="p-2 text-center font-bold text-slate-500 row-number">${rowIdx}</td>
       <td class="p-2">
-        <input type="text" placeholder="Nama lengkap..." value="${contact?.nama || ''}" oninput="window.SIDIF_APP.syncContactsSummary()" class="contact-nama w-full h-8 px-2 border border-slate-300 rounded text-xs font-semibold">
+        <input type="text" placeholder="Nama lengkap..." value="${contact?.nama || ''}" oninput="window.SIDIF_APP.syncContactsSummary()" class="contact-nama w-full h-9 px-2 border border-slate-300 rounded text-xs font-semibold">
       </td>
       <td class="p-2">
-        <input type="number" placeholder="Umur" value="${contact?.umur || ''}" min="0" max="120" class="contact-umur w-full h-8 px-1 text-center border border-slate-300 rounded text-xs">
+        <input type="number" placeholder="Umur" value="${contact?.umur || ''}" min="0" max="120" class="contact-umur w-full h-9 px-1 text-center border border-slate-300 rounded text-xs">
       </td>
       <td class="p-2">
-        <select onchange="window.SIDIF_APP.syncContactsSummary()" class="contact-hubungan w-full h-8 px-1 border border-slate-300 rounded text-xs">
-          <option value="Serumah" ${contact?.hubungan === 'Serumah' ? 'selected' : ''}>Serumah</option>
-          <option value="Sekolah / Bermain" ${contact?.hubungan === 'Sekolah / Bermain' ? 'selected' : ''}>Sekolah / Bermain</option>
-          <option value="Tetangga" ${contact?.hubungan === 'Tetangga' ? 'selected' : ''}>Tetangga</option>
-          <option value="Tempat Kerja" ${contact?.hubungan === 'Tempat Kerja' ? 'selected' : ''}>Tempat Kerja</option>
+        <input type="text" placeholder="Alamat lengkap kontak..." value="${defaultAlamat}" class="contact-alamat w-full h-9 px-2 border border-slate-300 rounded text-xs">
+      </td>
+      <td class="p-2">
+        <select onchange="window.SIDIF_APP.syncContactsSummary()" class="contact-hubungan w-full h-9 px-1 border border-slate-300 rounded text-xs font-semibold">
+          <option value="Kontak Rumah" ${stdHub === 'Kontak Rumah' ? 'selected' : ''}>Kontak Rumah</option>
+          <option value="Kontak Sekolah/Kerja" ${stdHub === 'Kontak Sekolah/Kerja' ? 'selected' : ''}>Kontak Sekolah/Kerja</option>
+          <option value="Kontak Tetangga (KT)" ${stdHub === 'Kontak Tetangga (KT)' ? 'selected' : ''}>Kontak Tetangga (KT)</option>
+          <option value="Kontak Bermain (KB)" ${stdHub === 'Kontak Bermain (KB)' ? 'selected' : ''}>Kontak Bermain (KB)</option>
         </select>
       </td>
       <td class="p-2">
-        <select class="contact-gejala w-full h-8 px-1 border border-slate-300 rounded text-xs">
+        <select class="contact-gejala w-full h-9 px-1 border border-slate-300 rounded text-xs">
           <option value="Tidak Ada" ${contact?.gejala === 'Tidak Ada' ? 'selected' : ''}>Tidak Ada Gejala</option>
           <option value="Nyeri Menelan" ${contact?.gejala === 'Nyeri Menelan' ? 'selected' : ''}>Nyeri Menelan</option>
           <option value="Pseudomembran" ${contact?.gejala === 'Pseudomembran' ? 'selected' : ''}>Ada Pseudomembran</option>
         </select>
       </td>
       <td class="p-2">
-        <select class="contact-imunisasi w-full h-8 px-1 border border-slate-300 rounded text-xs">
+        <select class="contact-imunisasi w-full h-9 px-1 border border-slate-300 rounded text-xs">
           <option value="Lengkap" ${contact?.imunisasi === 'Lengkap' ? 'selected' : ''}>Lengkap</option>
           <option value="Belum Lengkap" ${contact?.imunisasi === 'Belum Lengkap' ? 'selected' : ''}>Belum Lengkap</option>
           <option value="Tidak Diimunisasi" ${contact?.imunisasi === 'Tidak Diimunisasi' ? 'selected' : ''}>Tidak Pernah</option>
@@ -730,13 +801,13 @@ window.SIDIF_APP = {
         </select>
       </td>
       <td class="p-2 text-center">
-        <select onchange="window.SIDIF_APP.syncContactsSummary()" class="contact-profilaksis w-full h-8 px-1 border border-slate-300 rounded text-xs font-semibold bg-emerald-50 text-emerald-900">
+        <select onchange="window.SIDIF_APP.syncContactsSummary()" class="contact-profilaksis w-full h-9 px-1 border border-slate-300 rounded text-xs font-semibold bg-emerald-50 text-emerald-900">
           <option value="Ya" ${contact?.profilaksis !== 'Tidak' ? 'selected' : ''}>Ya (Diberikan)</option>
           <option value="Tidak" ${contact?.profilaksis === 'Tidak' ? 'selected' : ''}>Tidak</option>
         </select>
       </td>
       <td class="p-2 text-center">
-        <button type="button" onclick="this.closest('tr').remove(); window.SIDIF_APP.syncContactsSummary();" class="text-rose-500 hover:text-rose-700 font-bold p-1 cursor-pointer" title="Hapus Kontak">✕</button>
+        <button type="button" onclick="this.closest('tr').remove(); window.SIDIF_APP.syncContactsSummary();" class="btn-compact text-rose-500 hover:text-rose-700 font-bold p-1 cursor-pointer" title="Hapus Kontak">✕</button>
       </td>
     `;
     tbody.appendChild(tr);
@@ -754,17 +825,17 @@ window.SIDIF_APP = {
       const numEl = tr.querySelector(".row-number");
       if (numEl) numEl.innerText = (i + 1);
       const nama = tr.querySelector(".contact-nama")?.value.trim() || "";
-      const hub = tr.querySelector(".contact-hubungan")?.value || "Serumah";
+      const hub = this.normalizeContactCategory(tr.querySelector(".contact-hubungan")?.value || "Kontak Rumah");
       const prof = tr.querySelector(".contact-profilaksis")?.value || "Ya";
 
       if (nama) {
-        if (hub === "Serumah") {
+        if (hub === "Kontak Rumah") {
           kr++;
           if (prof === "Ya") profKr++;
-        } else if (hub === "Sekolah / Bermain") {
+        } else if (hub === "Kontak Sekolah/Kerja") {
           ks++;
           if (prof === "Ya") profKs++;
-        } else if (hub === "Tetangga") {
+        } else if (hub === "Kontak Tetangga (KT)") {
           kt++;
           if (prof === "Ya") profKt++;
         } else {
@@ -968,8 +1039,8 @@ window.SIDIF_APP = {
         c.kontakList.forEach(k => this.addContactRow(k));
       } else {
         // Baris awal jika belum ada
-        this.addContactRow({ hubungan: "Serumah", profilaksis: "Ya" });
-        this.addContactRow({ hubungan: "Sekolah / Bermain", profilaksis: "Ya" });
+        this.addContactRow({ hubungan: "Kontak Rumah", alamat: c.alamat || "", profilaksis: "Ya" });
+        this.addContactRow({ hubungan: "Kontak Sekolah/Kerja", alamat: c.kelurahan || "", profilaksis: "Ya" });
       }
     }
 
@@ -1082,8 +1153,8 @@ window.SIDIF_APP = {
     const contactTbody = document.getElementById("contacts-entry-table-body");
     if (contactTbody) {
       contactTbody.innerHTML = "";
-      this.addContactRow({ hubungan: "Serumah", profilaksis: "Ya" });
-      this.addContactRow({ hubungan: "Sekolah / Bermain", profilaksis: "Ya" });
+      this.addContactRow({ hubungan: "Kontak Rumah", profilaksis: "Ya" });
+      this.addContactRow({ hubungan: "Kontak Sekolah/Kerja", profilaksis: "Ya" });
     }
 
     this.selectGender("L");
@@ -1319,12 +1390,15 @@ window.SIDIF_APP = {
 
         const rowBg = isVoid ? "bg-red-50/40 hover:bg-red-50/70" : "hover:bg-slate-50";
 
+        const dispNama = this.isDataMasked ? this.maskText(c.nama || "-", "nama") : (c.nama || "-");
+        const dispNik = c.hasNoNik ? "Belum Ada NIK" : (this.isDataMasked ? this.maskText(c.nik || "-", "nik") : (c.nik || "-"));
+
         return `
           <tr class="${rowBg} transition border-b border-slate-100">
             <td class="p-3">${noEpidDisplay}</td>
             <td class="p-3">
-              <span class="font-bold ${isVoid ? 'text-slate-500 line-through' : 'text-slate-900'} block">${c.nama}</span>
-              <span class="text-[10px] text-slate-400 font-mono">${c.hasNoNik ? "Belum Ada NIK" : (c.nik || "-")}</span>
+              <span class="font-bold ${isVoid ? 'text-slate-500 line-through' : 'text-slate-900'} block">${dispNama}</span>
+              <span class="text-[10px] text-slate-400 font-mono">${dispNik}</span>
             </td>
             <td class="p-3 text-slate-600">
               <span class="font-semibold block">${c.kabupaten}</span>
@@ -1369,6 +1443,74 @@ window.SIDIF_APP = {
         <button onclick="window.SIDIF_APP.changePage(${this.currentPage + 1})" ${this.currentPage >= totalPages ? "disabled" : ""} class="px-3 py-1.5 border border-slate-300 rounded font-bold hover:bg-slate-100 disabled:opacity-40">▶</button>
       `;
     }
+    this.updateMaskingButtonUI();
+  },
+
+  // Helper Data Masking (Penyamaran Identitas Sensitif dengan pola **** / ### / xxxx)
+  maskText(val, type = "nama") {
+    const s = String(val || "").trim();
+    if (!s || s === "-") return "xxxx";
+    if (type === "nik") {
+      if (s.length <= 4) return "####";
+      return s.slice(0, 4) + "#".repeat(Math.max(4, s.length - 6)) + s.slice(-2);
+    }
+    return s.split(/\s+/).map(part => part.charAt(0) + "*".repeat(Math.max(3, part.length - 1))).join(" ");
+  },
+
+  updateMaskingButtonUI() {
+    const btn = document.getElementById("btn-toggle-masking");
+    const icon = document.getElementById("masking-btn-icon");
+    const lbl = document.getElementById("masking-btn-label");
+    if (!btn || !icon || !lbl) return;
+    if (this.isDataMasked) {
+      btn.className = "btn-compact h-10 px-3 bg-slate-900 hover:bg-black text-amber-300 border border-slate-700 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs transition";
+      icon.innerText = "🔒";
+      lbl.innerText = "Mode: Samarkan (Klik Buka)";
+    } else {
+      btn.className = "btn-compact h-10 px-3 bg-emerald-700 hover:bg-emerald-800 text-white border border-emerald-600 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs transition";
+      icon.innerText = "👁️";
+      lbl.innerText = "Mode: Kelihatan (Klik Samarkan)";
+    }
+  },
+
+  toggleDataMasking() {
+    if (this.isDataMasked) {
+      if (this.maskUnlockedForSession) {
+        this.isDataMasked = false;
+        this.renderTableData();
+      } else {
+        const inp = document.getElementById("input-mask-unlock-key");
+        if (inp) inp.value = "";
+        const m = document.getElementById("modal-mask-unlock");
+        if (m) {
+          m.classList.remove("hidden");
+          setTimeout(() => { if (inp) inp.focus(); }, 80);
+        }
+      }
+    } else {
+      this.isDataMasked = true;
+      this.renderTableData();
+    }
+  },
+
+  submitMaskUnlock() {
+    const inp = document.getElementById("input-mask-unlock-key");
+    const entered = inp ? inp.value.trim() : "";
+    const validKey = (window.SIDIF_STORE && window.SIDIF_STORE.getMaskUnlockKey) ? window.SIDIF_STORE.getMaskUnlockKey() : "@Sid1fKEY";
+    if (entered !== validKey) {
+      alert("Kode Akses Admin tidak sesuai! Penyamaran data tetap dipertahankan.");
+      if (inp) inp.focus();
+      return;
+    }
+    this.maskUnlockedForSession = true;
+    this.isDataMasked = false;
+    const m = document.getElementById("modal-mask-unlock");
+    if (m) m.classList.add("hidden");
+    const user = window.SIDIF_AUTH ? window.SIDIF_AUTH.getCurrentUser() : null;
+    if (window.SIDIF_STORE) {
+      window.SIDIF_STORE.logAudit(user ? user.username : "PETUGAS", "UNMASK_DATA", "Membuka penyamaran identitas tabel kasus dengan otorisasi kode Admin.");
+    }
+    this.renderTableData();
   },
 
   changePage(newPage) {
@@ -1512,6 +1654,18 @@ window.SIDIF_APP = {
     const tglAmbilTenggorok = document.getElementById("form-tgl-ambil-tenggorok").value;
     const tglKirimHidung = document.getElementById("form-tgl-kirim-hidung").value;
     const tglKirimTenggorok = document.getElementById("form-tgl-kirim-tenggorok").value;
+
+    // Validasi Wajib Tanggal Kirim Jika Tanggal Ambil Diisi (Bagian V)
+    if (window.SIDIF_FORMS && window.SIDIF_FORMS.validateSpecimenDates) {
+      const specCheck = window.SIDIF_FORMS.validateSpecimenDates(tglAmbilHidung, tglKirimHidung, tglAmbilTenggorok, tglKirimTenggorok);
+      if (!specCheck.valid) {
+        alert(specCheck.message);
+        const fEl = document.getElementById(specCheck.fieldId);
+        if (fEl) fEl.focus();
+        return;
+      }
+    }
+
     const timelinessSpec = window.SIDIF_FORMS.calculateTimelinessSpecimen(tglPEVal, tglAmbilHidung || tglAmbilTenggorok);
 
     const hasilKulturH = document.getElementById("form-hasil-kultur-hidung").value;
@@ -1605,7 +1759,8 @@ window.SIDIF_APP = {
       const tr = contactRows[i];
       const nama = tr.querySelector(".contact-nama")?.value.trim() || "";
       const umur = tr.querySelector(".contact-umur")?.value.trim() || "";
-      const hubungan = tr.querySelector(".contact-hubungan")?.value || "";
+      const alamat = tr.querySelector(".contact-alamat")?.value.trim() || "";
+      const hubungan = this.normalizeContactCategory(tr.querySelector(".contact-hubungan")?.value || "");
       const gejala = tr.querySelector(".contact-gejala")?.value || "Tidak Ada";
       const imunisasi = tr.querySelector(".contact-imunisasi")?.value || "Lengkap";
       const profilaksis = tr.querySelector(".contact-profilaksis")?.value || "Ya";
@@ -1615,12 +1770,17 @@ window.SIDIF_APP = {
         tr.querySelector(".contact-nama")?.focus();
         return;
       }
+      if (!alamat) {
+        alert(`BAGIAN VIII WAJIB ISI: Alamat kontak erat pada baris ke-${i + 1} belum diisi.`);
+        tr.querySelector(".contact-alamat")?.focus();
+        return;
+      }
       if (!hubungan) {
-        alert(`BAGIAN VIII WAJIB ISI: Hubungan / Lingkungan kontak erat pada baris ke-${i + 1} wajib dipilih.`);
+        alert(`BAGIAN VIII WAJIB ISI: Kategori kontak erat pada baris ke-${i + 1} wajib dipilih.`);
         tr.querySelector(".contact-hubungan")?.focus();
         return;
       }
-      kontakList.push({ nama, umur, hubungan, gejala, imunisasi, profilaksis });
+      kontakList.push({ nama, umur, alamat, hubungan, gejala, imunisasi, profilaksis });
     }
 
     const kr = parseInt(document.getElementById("form-kontak-rumah").value || "0", 10);
@@ -1875,6 +2035,147 @@ window.SIDIF_APP = {
         <td class="p-2 text-slate-600">${l.details}</td>
       </tr>
     `).join("");
+  },
+
+  // Render Tabel Daftar Akun: Username | Wilayah | Password | Login Terakhir | Lokasi Login
+  renderAdminAccountsTable() {
+    const tbody = document.getElementById("admin-accounts-activity-body");
+    if (!tbody || !window.SIDIF_CONFIG) return;
+
+    const customPasswords = JSON.parse(localStorage.getItem("sidif_custom_passwords") || "{}");
+    const defaultPwd = window.SIDIF_CONFIG.passwordDefault || "12345678";
+    const history = (window.SIDIF_STORE && window.SIDIF_STORE.getLoginHistory) ? window.SIDIF_STORE.getLoginHistory() : {};
+
+    tbody.innerHTML = window.SIDIF_CONFIG.accounts.map(acc => {
+      const pwd = customPasswords[acc.username] || defaultPwd;
+      const rec = history[acc.username.toUpperCase()] || null;
+      const lastLoginText = rec && rec.lastLoginAt
+        ? new Date(rec.lastLoginAt).toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
+        : "<span class='text-slate-400 italic'>Belum pernah login</span>";
+      const locText = rec && rec.location
+        ? rec.location
+        : "<span class='text-slate-400 italic'>-</span>";
+      const pwdText = this.showAdminPasswords
+        ? `<code class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-800 font-bold">${pwd}</code>`
+        : `<span class="font-mono text-slate-400 tracking-widest">••••••••</span>`;
+
+      return `
+        <tr class="hover:bg-slate-50 border-b border-slate-100">
+          <td class="p-2.5 font-mono font-bold text-slate-900">${acc.username}</td>
+          <td class="p-2.5 text-slate-700">${acc.region} <span class="text-[10px] text-slate-400 uppercase">(${acc.role})</span></td>
+          <td class="p-2.5">${pwdText}</td>
+          <td class="p-2.5 text-slate-600">${lastLoginText}</td>
+          <td class="p-2.5 text-slate-600 text-[11px]">${locText}</td>
+        </tr>
+      `;
+    }).join("");
+  },
+
+  toggleAdminPasswordsVisibility() {
+    this.showAdminPasswords = !this.showAdminPasswords;
+    const btn = document.getElementById("btn-toggle-admin-passwords");
+    if (btn) {
+      btn.innerText = this.showAdminPasswords ? "🙈 Sembunyikan Password" : "👁️ Tampilkan Password";
+    }
+    this.renderAdminAccountsTable();
+  },
+
+  openClearAllDataModal() {
+    const user = window.SIDIF_AUTH ? window.SIDIF_AUTH.getCurrentUser() : null;
+    if (!user || (user.role !== "superadmin" && user.role !== "admin" && user.username !== "SIDIF_PROV")) {
+      alert("Akses Ditolak: Hanya Admin / Superadmin yang berhak membersihkan semua data.");
+      return;
+    }
+    const inp = document.getElementById("input-clear-all-key");
+    if (inp) inp.value = "";
+    const modal = document.getElementById("modal-clear-all-data");
+    if (modal) {
+      modal.classList.remove("hidden");
+      setTimeout(() => { if (inp) inp.focus(); }, 80);
+    }
+  },
+
+  confirmClearAllData() {
+    const user = window.SIDIF_AUTH ? window.SIDIF_AUTH.getCurrentUser() : null;
+    const inp = document.getElementById("input-clear-all-key");
+    const entered = inp ? inp.value.trim() : "";
+
+    if (entered !== "@Sid1fKEY") {
+      alert("KUNCI SALAH: Penghapusan permanen dibatalkan. Kunci wajib adalah @Sid1fKEY.");
+      if (inp) inp.focus();
+      return;
+    }
+
+    const finalDoubleCheck = confirm(
+      "KONFIRMASI TERAKHIR:\nSeluruh data kasus, kontak erat, dan notifikasi akan DIHAPUS PERMANEN menjadi 0 data dan tidak bisa dikembalikan.\n\nKlik OK untuk melanjutkan pembersihan total."
+    );
+    if (!finalDoubleCheck) return;
+
+    if (window.SIDIF_STORE && window.SIDIF_STORE.clearAllDataPermanently) {
+      window.SIDIF_STORE.clearAllDataPermanently(user ? user.username : "SUPERADMIN");
+    }
+    this.notifications = [];
+    this.saveNotifications();
+    this.renderNotifications();
+    this.renderTableData();
+    this.applyDashboardFilters();
+    this.renderAdminLogs();
+
+    const modal = document.getElementById("modal-clear-all-data");
+    if (modal) modal.classList.add("hidden");
+    alert("BERHASIL: Seluruh data kasus, kontak erat, dan notifikasi telah dibersihkan secara permanen (0 kasus).");
+  },
+
+  updateDownloadCenterIndicators() {
+    const allCases = window.SIDIF_STORE ? window.SIDIF_STORE.getCases({ statusAdmin: "Terverifikasi" }) : [];
+    const total = allCases.length;
+    const pos = allCases.filter(c => c.hasilKultur === "Positif" || c.hasilKulturHidung === "Positif" || c.hasilKulturTenggorok === "Positif" || c.klasifikasiKlinis === "Difteri Konfirmasi Lab" || c.klasifikasiKlinis === "Konfirmasi Lab").length;
+    const spec = allCases.filter(c => window.SIDIF_FORMS && window.SIDIF_FORMS.isSpecimenExamined ? window.SIDIF_FORMS.isSpecimenExamined(c) : false).length;
+    const pr = spec > 0 ? ((pos / spec) * 100).toFixed(1) : "0.0";
+    const peOnTime = allCases.filter(c => (c.timelinessPE || "").includes("< 24") || (c.timelinessPE || "").includes("<24")).length;
+    const pePct = total > 0 ? ((peOnTime / total) * 100).toFixed(1) : "0.0";
+
+    const elPe = document.getElementById("dl-indikator-pe");
+    const elSpec = document.getElementById("dl-indikator-spesimen");
+    const elPr = document.getElementById("dl-indikator-pr");
+    if (elPe) elPe.innerText = `${pePct}%`;
+    if (elSpec) elSpec.innerText = spec.toLocaleString("id-ID");
+    if (elPr) elPr.innerText = `${pr}%`;
+  },
+
+  openLivePresentationModal() {
+    const user = window.SIDIF_AUTH ? window.SIDIF_AUTH.getCurrentUser() : null;
+    if (!user) {
+      alert("Akses Terbatas: Fitur Live Link Presentasi hanya tersedia setelah Login.");
+      return;
+    }
+    const regionEl = document.getElementById("dashboard-region-select");
+    const reg = (regionEl && regionEl.value) ? regionEl.value : "Jawa Timur";
+    const baseUrl = window.location.href.split("#")[0].split("?")[0];
+    const liveUrl = `${baseUrl}?mode=live&region=${encodeURIComponent(reg)}`;
+    const lbl = document.getElementById("live-link-region-label");
+    const inp = document.getElementById("input-live-link-url");
+    if (lbl) lbl.innerText = reg;
+    if (inp) inp.value = liveUrl;
+    const modal = document.getElementById("modal-live-link");
+    if (modal) modal.classList.remove("hidden");
+  },
+
+  copyLivePresentationLink() {
+    const inp = document.getElementById("input-live-link-url");
+    if (!inp) return;
+    inp.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(inp.value).then(() => {
+        alert("Tautan Presentasi Live berhasil disalin ke clipboard!");
+      }).catch(() => {
+        document.execCommand("copy");
+        alert("Tautan Presentasi Live disalin.");
+      });
+    } else {
+      document.execCommand("copy");
+      alert("Tautan Presentasi Live disalin.");
+    }
   },
 
   // Setup Seluruh Event Listeners
@@ -2914,13 +3215,19 @@ window.handleGenerateTokenAdmin = function() {
 window.handleSaveSettingsAdmin = function() {
   const name = document.getElementById("admin-site-name").value.trim();
   const sub = document.getElementById("admin-site-subtitle").value.trim();
+  const maskKeyEl = document.getElementById("admin-mask-unlock-key");
+  const maskKey = maskKeyEl ? maskKeyEl.value.trim() : "";
+
   window.SIDIF_STORE.saveSettings({
-    appName: name || "SIDIF",
-    welcomeText: sub || "Sistem Data Imunisasi & Surveilans Difteri Jawa Timur",
+    appName: name || "E-SIDIF",
+    welcomeText: sub || "ELEKTRONIK SISTEM INFORMASI DIFTERI",
     lastUpdated: new Date().toLocaleDateString("id-ID")
   });
+  if (maskKey && window.SIDIF_STORE.saveMaskUnlockKey) {
+    window.SIDIF_STORE.saveMaskUnlockKey(maskKey);
+  }
   window.SIDIF_APP.applySettings();
-  alert("Pengaturan identitas aplikasi berhasil disimpan.");
+  alert("Pengaturan identitas dan kode buka penyamaran berhasil disimpan.");
 };
 
 // Inisialisasi Aplikasi Master

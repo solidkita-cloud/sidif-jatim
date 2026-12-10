@@ -78,6 +78,47 @@ body.font-mode-xl input, body.font-mode-xl select, body.font-mode-xl textarea {
   background: repeating-linear-gradient(45deg, #FEE2E2, #FEE2E2 10px, #FCA5A5 10px, #FCA5A5 20px);
 }
 
+/* Compact utility for dense table/sidebar controls */
+.btn-compact, button.btn-compact, select.btn-compact, input.btn-compact {
+  min-height: 36px;
+}
+
+/* Clean Sticky Black Sidebar Styling (Offline Defensive) */
+.sidif-sidebar {
+  background-color: #090D16;
+  color: #F8FAFC;
+}
+
+/* PDF Slide Print Mode */
+@media print {
+  body.printing-slides #modal-pe {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  body.printing-slides #modal-slide-preview {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    background: #FFFFFF !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body.printing-slides #modal-slide-preview * {
+    visibility: visible !important;
+  }
+  body.printing-slides .slide-pdf-page {
+    page-break-after: always !important;
+    break-after: page !important;
+    box-shadow: none !important;
+    border: 1px solid #CBD5E1 !important;
+    margin-bottom: 10mm !important;
+  }
+  body.printing-slides .slide-pdf-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+}
+
 /* High Contrast Touch Friendly Controls */
 button, select, input {
   min-height: 48px;

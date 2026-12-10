@@ -382,22 +382,35 @@ window.SIDIF_EXPORT = {
   },
 
   // 1C. Ekspor Master Form DIF-3 (53 Kolom Lengkap Sesuai Master Kemenkes/Dinkes Jatim)
-  // Mendukung Filter Wilayah & Rekapitulasi per Triwulan (Triwulan 1 s/d 4)
+  // Mendukung Filter Wilayah & Rekapitulasi Bulanan / Triwulan (dengan isolasi wilayah akun)
   exportToExcel(specificRegion = null, quarter = "all") {
-    if (!this.checkSuperAdminAuth()) return;
+    const user = window.SIDIF_AUTH ? window.SIDIF_AUTH.getCurrentUser() : null;
+    if (!user) {
+      alert("Akses Terbatas: Harap login terlebih dahulu untuk mengunduh laporan Form DIF-3.");
+      return;
+    }
+    const isKab = (user.type === "kabupaten" || user.type === "kota" || user.role === "operator");
+    if (isKab) {
+      specificRegion = user.region;
+    }
     let cases = window.SIDIF_STORE.getCases();
     
     if (specificRegion && specificRegion !== "all" && specificRegion !== "Jawa Timur" && specificRegion !== "Provinsi Jawa Timur") {
       cases = cases.filter(c => c.kabupaten === specificRegion || c.kabupaten === "Kabupaten " + specificRegion || c.kabupaten === "Kota " + specificRegion);
     }
 
-    // Filter Periode Triwulan (Jan-Mar, Apr-Jun, Jul-Sep, Okt-Des)
+    // Filter Periode Rutin Bulanan (m1-m12) & Triwulan (q1-q4)
     let labelTriwulan = "Tahunan";
+    const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
     if (quarter && quarter !== "all") {
       cases = cases.filter(c => {
         const dateStr = c.tanggalOnset || c.tanggalLaporanDiterima;
         if (!dateStr) return false;
         const m = new Date(dateStr).getMonth(); // 0 - 11
+        if (quarter.startsWith("m")) {
+          const targetM = parseInt(quarter.slice(1), 10) - 1;
+          return m === targetM;
+        }
         if (quarter === "1" || quarter === "q1") return m >= 0 && m <= 2;
         if (quarter === "2" || quarter === "q2") return m >= 3 && m <= 5;
         if (quarter === "3" || quarter === "q3") return m >= 6 && m <= 8;
@@ -405,7 +418,10 @@ window.SIDIF_EXPORT = {
         return true;
       });
 
-      if (quarter === "1" || quarter === "q1") labelTriwulan = "Triwulan_1_(Jan-Mar)";
+      if (quarter.startsWith("m")) {
+        const mIdx = parseInt(quarter.slice(1), 10) - 1;
+        labelTriwulan = "Bulan_" + (monthNames[mIdx] || quarter);
+      } else if (quarter === "1" || quarter === "q1") labelTriwulan = "Triwulan_1_(Jan-Mar)";
       else if (quarter === "2" || quarter === "q2") labelTriwulan = "Triwulan_2_(Apr-Jun)";
       else if (quarter === "3" || quarter === "q3") labelTriwulan = "Triwulan_3_(Jul-Sep)";
       else if (quarter === "4" || quarter === "q4") labelTriwulan = "Triwulan_4_(Okt-Des)";
@@ -521,8 +537,8 @@ window.SIDIF_EXPORT = {
     const adsCount = cases.filter(c => c.adsDiberikan).length;
     const adsPct = totalKasus > 0 ? ((adsCount / totalKasus) * 100).toFixed(1) : "0.0";
 
-    const labExaminedCases = cases.filter(c => c.hasilKultur === "Positif" || c.hasilKultur === "Negatif" || (c.statusLab && c.statusLab !== "-") || (c.tanggalAmbilHidung && c.tanggalAmbilHidung !== "-") || (c.tanggalAmbilTenggorok && c.tanggalAmbilTenggorok !== "-"));
-    const totalLabExam = Math.max(labExaminedCases.length, konfirmasi);
+    const labExaminedCases = cases.filter(c => window.SIDIF_FORMS && window.SIDIF_FORMS.isSpecimenExamined ? window.SIDIF_FORMS.isSpecimenExamined(c) : (c.hasilKultur === "Positif" || c.hasilKultur === "Negatif"));
+    const totalLabExam = labExaminedCases.length;
     const pr = totalLabExam > 0 ? ((konfirmasi / totalLabExam) * 100).toFixed(1) : "0.0";
 
     let kr = 0, profKr = 0;
@@ -850,6 +866,272 @@ window.SIDIF_EXPORT = {
         document.title = window._originalDocTitle;
       }
     }, 1500);
+  },
+
+  // =========================================================================
+  // 4. EXPORT PRESENTASI DINAMIS PPT (.pptx) & PDF SLIDE (KHUSUS LOGIN)
+  // =========================================================================
+  _getActivePresentationPayload() {
+    const user = window.SIDIF_AUTH ? window.SIDIF_AUTH.getCurrentUser() : null;
+    if (!user) {
+      alert("Akses Terbatas: Fitur Export Slide Presentasi (PPT/PDF) & Live Link hanya tersedia setelah Login.");
+      return null;
+    }
+
+    const isKabOperator = (user.type === "kabupaten" || user.type === "kota" || user.role === "operator");
+    const regionSelectEl = document.getElementById("dashboard-region-select");
+    const yearEl = document.getElementById("filter-tahun");
+    const monthEl = document.getElementById("filter-bulan");
+
+    const selectedRegion = isKabOperator ? user.region : ((regionSelectEl && regionSelectEl.value) ? regionSelectEl.value : "Jawa Timur");
+    const selectedYear = (yearEl && yearEl.value) ? yearEl.value : "2026";
+    const selectedMonth = (monthEl && monthEl.value) ? monthEl.value : "all";
+    const isProvince = (selectedRegion === "all" || selectedRegion === "Jawa Timur" || selectedRegion === "Provinsi Jawa Timur");
+
+    const allCases = window.SIDIF_STORE ? window.SIDIF_STORE.getCases({ statusAdmin: "Terverifikasi" }) : [];
+    const filtered = allCases.filter(c => {
+      const matchReg = isProvince ? true : (c.kabupaten === selectedRegion || c.kabupaten === "Kabupaten " + selectedRegion || c.kabupaten === "Kota " + selectedRegion);
+      if (!matchReg || !c.tanggalOnset) return false;
+      const d = new Date(c.tanggalOnset);
+      const matchY = (!selectedYear || selectedYear === "all") ? true : d.getFullYear().toString() === selectedYear.toString();
+      const matchM = (!selectedMonth || selectedMonth === "all") ? true : (d.getMonth() + 1).toString() === selectedMonth.toString();
+      return matchY && matchM;
+    });
+
+    const total = filtered.length;
+    const pos = filtered.filter(c => c.hasilKultur === "Positif" || c.hasilKulturHidung === "Positif" || c.hasilKulturTenggorok === "Positif" || c.klasifikasiKlinis === "Difteri Konfirmasi Lab" || c.klasifikasiKlinis === "Konfirmasi Lab").length;
+    const specCount = filtered.filter(c => window.SIDIF_FORMS && window.SIDIF_FORMS.isSpecimenExamined ? window.SIDIF_FORMS.isSpecimenExamined(c) : false).length;
+    const pr = specCount > 0 ? ((pos / specCount) * 100).toFixed(1) : "0.0";
+    const dead = filtered.filter(c => c.keadaanAkhir === "Meninggal Dunia").length;
+    const cfr = total > 0 ? ((dead / total) * 100).toFixed(1) : "0.0";
+    const ads = filtered.filter(c => c.adsDiberikan).length;
+    const adsPct = total > 0 ? ((ads / total) * 100).toFixed(1) : "0.0";
+    const peOnTime = filtered.filter(c => (c.timelinessPE || "").includes("< 24") || (c.timelinessPE || "").includes("<24")).length;
+    const pePct = total > 0 ? ((peOnTime / total) * 100).toFixed(1) : "0.0";
+
+    let kr = 0, ks = 0, kt = 0, kb = 0, totProf = 0;
+    filtered.forEach(c => {
+      kr += parseInt(c.kontakRumah || c.kontakEratRumah || 0, 10);
+      ks += parseInt(c.kontakSekolah || 0, 10);
+      kt += parseInt(c.kontakTetangga || 0, 10);
+      kb += parseInt(c.kontakBermain || 0, 10);
+      totProf += parseInt(c.totalProfilaksis || 0, 10);
+    });
+    const totKontak = kr + ks + kt + kb;
+
+    const mapImg = (window.SIDIF_MAP && window.SIDIF_MAP.captureSnapshotPng) ? window.SIDIF_MAP.captureSnapshotPng(selectedRegion) : null;
+    const epiCanvas = document.getElementById("chart-epi-curve");
+    const epiImg = epiCanvas ? epiCanvas.toDataURL("image/png") : null;
+    const imunCanvas = document.getElementById("chart-stacked-imunisasi-umur");
+    const imunImg = imunCanvas ? imunCanvas.toDataURL("image/png") : null;
+    const kontakCanvas = document.getElementById("chart-contacts-composition");
+    const kontakImg = kontakCanvas ? kontakCanvas.toDataURL("image/png") : null;
+
+    return {
+      user,
+      isProvince,
+      regionTitle: isProvince ? "Provinsi Jawa Timur (38 Kab/Kota)" : selectedRegion,
+      selectedYear,
+      selectedMonth,
+      filtered,
+      total,
+      pos,
+      specCount,
+      pr,
+      dead,
+      cfr,
+      ads,
+      adsPct,
+      pePct,
+      kr,
+      ks,
+      kt,
+      kb,
+      totKontak,
+      totProf,
+      mapImg,
+      epiImg,
+      imunImg,
+      kontakImg,
+      generatedAt: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })
+    };
+  },
+
+  exportSlidePPT() {
+    const d = this._getActivePresentationPayload();
+    if (!d) return;
+
+    if (typeof PptxGenJS === "undefined") {
+      alert("Library PowerPoint (.pptx) lokal belum siap. Silakan gunakan tombol 'Export Slide PDF' sebagai alternatif.");
+      this.openSlidePdfPreview();
+      return;
+    }
+
+    const pptx = new PptxGenJS();
+    pptx.layout = "LAYOUT_16x9";
+    pptx.author = d.user.username;
+    pptx.title = `Paparan Surveilans Difteri - ${d.regionTitle}`;
+
+    // SLIDE 1: COVER
+    const s1 = pptx.addSlide();
+    s1.background = { color: "064E3B" };
+    s1.addText("E-SIDIF • ELEKTRONIK SISTEM INFORMASI DIFTERI", { x: 0.7, y: 1.0, w: 8.6, h: 0.5, fontSize: 14, bold: true, color: "6EE7B7" });
+    s1.addText(`LAPORAN SURVEILANS DIFTERI\n${d.regionTitle.toUpperCase()}`, { x: 0.7, y: 1.8, w: 8.6, h: 1.6, fontSize: 28, bold: true, color: "FFFFFF" });
+    s1.addText(`Periode Tahun ${d.selectedYear} • Diperbarui: ${d.generatedAt} • Oleh: ${d.user.username}`, { x: 0.7, y: 4.3, w: 8.6, h: 0.5, fontSize: 12, color: "D1FAE5" });
+
+    // SLIDE 2: KPI & PETA WILAYAH DINAMIS (PROVINSI ATAU KAB/KOTA + KECAMATAN)
+    const s2 = pptx.addSlide();
+    s2.addText(`Peta Persebaran & Indikator Utama — ${d.regionTitle}`, { x: 0.4, y: 0.25, w: 9.2, h: 0.45, fontSize: 16, bold: true, color: "0F172A" });
+    const kpis = [
+      ["Total Kasus", String(d.total)],
+      ["Diperiksa Spesimen", String(d.specCount)],
+      ["Positif Rate (PR)", `${d.pr}% (${d.pos}+)`],
+      ["Angka Kematian (CFR)", `${d.cfr}% (${d.dead})`],
+      ["Terapi ADS", `${d.adsPct}% (${d.ads})`],
+      ["PE < 24 Jam", `${d.pePct}%`]
+    ];
+    kpis.forEach(([lbl, val], idx) => {
+      const col = idx % 3;
+      const row = Math.floor(idx / 3);
+      const xPos = 0.4 + col * 1.45;
+      const yPos = 0.85 + row * 1.1;
+      s2.addShape(pptx.ShapeType.rect, { x: xPos, y: yPos, w: 1.35, h: 0.95, fill: { color: "F1F5F9" }, line: { color: "CBD5E1", pt: 1 } });
+      s2.addText(lbl, { x: xPos + 0.05, y: yPos + 0.08, w: 1.25, h: 0.3, fontSize: 8.5, bold: true, color: "475569" });
+      s2.addText(val, { x: xPos + 0.05, y: yPos + 0.42, w: 1.25, h: 0.4, fontSize: 13, bold: true, color: "064E3B" });
+    });
+    if (d.mapImg) {
+      s2.addImage({ data: d.mapImg, x: 4.85, y: 0.85, w: 4.75, h: 2.6 });
+    }
+    s2.addText(`Rumus PR: (Jumlah Positif ÷ Total Diperiksa Spesimen) × 100% = (${d.pos} ÷ ${d.specCount}) × 100% = ${d.pr}%`, { x: 0.4, y: 4.75, w: 9.2, h: 0.35, fontSize: 9.5, italic: true, color: "475569" });
+
+    // SLIDE 3: KURVA EPIDEMIOLOGI & IMUNISASI
+    const s3 = pptx.addSlide();
+    s3.addText(`Kurva Epidemiologi & Status Imunisasi — ${d.regionTitle}`, { x: 0.4, y: 0.25, w: 9.2, h: 0.45, fontSize: 16, bold: true, color: "0F172A" });
+    if (d.epiImg) s3.addImage({ data: d.epiImg, x: 0.4, y: 0.85, w: 4.5, h: 2.9 });
+    if (d.imunImg) s3.addImage({ data: d.imunImg, x: 5.1, y: 0.85, w: 4.5, h: 2.9 });
+    s3.addText(`Pemantauan Ketepatan Pelacakan Kasus (< 24 Jam): ${d.pePct}% tepat waktu.`, { x: 0.4, y: 4.1, w: 9.2, h: 0.4, fontSize: 11, bold: true, color: "0F7A4F" });
+
+    // SLIDE 4: KONTAK ERAT & PROFILAKSIS (4 KATEGORI STANDAR)
+    const s4 = pptx.addSlide();
+    s4.addText(`Penyelidikan Kontak Erat & Profilaksis — ${d.regionTitle}`, { x: 0.4, y: 0.25, w: 9.2, h: 0.45, fontSize: 16, bold: true, color: "0F172A" });
+    const contactTable = [
+      [{ text: "Kategori Kontak Erat", options: { bold: true, fill: "1E293B", color: "FFFFFF" } }, { text: "Jumlah Orang", options: { bold: true, fill: "1E293B", color: "FFFFFF" } }],
+      ["1. Kontak Rumah (KR)", String(d.kr)],
+      ["2. Kontak Sekolah / Kerja", String(d.ks)],
+      ["3. Kontak Tetangga (KT)", String(d.kt)],
+      ["4. Kontak Bermain (KB)", String(d.kb)],
+      [{ text: "Total Kontak / Diberi Profilaksis", options: { bold: true, fill: "ECFDF5" } }, { text: `${d.totKontak} Orang (${d.totProf} Profilaksis)`, options: { bold: true, fill: "ECFDF5" } }]
+    ];
+    s4.addTable(contactTable, { x: 0.4, y: 0.9, w: 4.5, fontSize: 10, border: { pt: 1, color: "CBD5E1" } });
+    if (d.kontakImg) s4.addImage({ data: d.kontakImg, x: 5.1, y: 0.9, w: 4.5, h: 3.1 });
+
+    // SLIDE 5: REKOMENDASI & REFERENSI (HANYA LEVEL PROVINSI; TIDAK DICANTUMKAN JIKA KAB/KOTA)
+    if (d.isProvince) {
+      const s5 = pptx.addSlide();
+      s5.addText("Rekomendasi Tindak Lanjut & Referensi (Tingkat Provinsi)", { x: 0.4, y: 0.3, w: 9.2, h: 0.5, fontSize: 16, bold: true, color: "064E3B" });
+      s5.addText(
+        "1. Memperkuat surveilans aktif fasyankes dan respon penyelidikan epidemiologi < 24 jam pada wilayah KLB.\n" +
+        "2. Memastikan kelengkapan pengambilan & pengiriman spesimen usap hidung/tenggorok sesuai Form DIF-4 ke BBLKM.\n" +
+        "3. Meningkatkan cakupan imunisasi rutin DPT-HB-Hib, DT (>6-7 th min 5 dosis), dan Td (7-11 th min 6 dosis).\n" +
+        "4. Pemantauan kepatuhan kemoprofilaksis eritromisin selama 7 hari penuh pada seluruh kontak erat.\n\n" +
+        "Referensi: Pedoman Surveilans & Penanggulangan Difteri Kemenkes RI (Juknis 2023) & SIDIPro Dinkes Prov. Jawa Timur.",
+        { x: 0.5, y: 1.0, w: 9.0, h: 3.6, fontSize: 12, color: "1E293B", valign: "top" }
+      );
+    }
+
+    const safeReg = d.regionTitle.replace(/[^a-zA-Z0-9]+/g, "_");
+    const fileName = `Presentasi_E-SIDIF_${safeReg}_${new Date().toISOString().substring(0, 10)}.pptx`;
+    pptx.writeFile({ fileName });
+    if (window.SIDIF_STORE) {
+      window.SIDIF_STORE.logAudit(d.user.username, "EXPORT_PPTX", `Mengunduh slide PPTX: ${fileName}`);
+    }
+  },
+
+  openSlidePdfPreview() {
+    const d = this._getActivePresentationPayload();
+    if (!d) return;
+
+    const container = document.getElementById("slide-preview-pages");
+    if (!container) return;
+
+    const recSlideHtml = d.isProvince ? `
+      <div class="slide-pdf-page bg-white rounded-xl p-8 border border-slate-300 shadow-sm space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+          <h4 class="text-lg font-black text-[#064E3B]">Rekomendasi &amp; Referensi (Tingkat Provinsi Jawa Timur)</h4>
+          <span class="text-xs font-bold text-slate-400">Slide 4</span>
+        </div>
+        <ul class="list-disc pl-5 text-sm text-slate-700 space-y-2 leading-relaxed">
+          <li>Memperkuat deteksi dini dan ketepatan respon Penyelidikan Epidemiologi (&lt;24 Jam).</li>
+          <li>Menjaga kepatuhan pengiriman spesimen hidung &amp; tenggorok sesuai aturan Bagian V &amp; Form DIF-4.</li>
+          <li>Meningkatkan cakupan imunisasi anak usia sekolah (&gt;6–7 th minimal 5 dosis, 7–11 th minimal 6 dosis).</li>
+          <li>Memantau minum obat kemoprofilaksis 7 hari pada 4 kategori kontak erat.</li>
+        </ul>
+        <p class="text-xs text-slate-500 pt-2 border-t border-slate-200"><strong>Referensi:</strong> Juknis Surveilans Difteri Kemenkes RI 2023 &bull; Dinkes Provinsi Jawa Timur</p>
+      </div>
+    ` : "";
+
+    container.innerHTML = `
+      <div class="slide-pdf-page bg-[#064E3B] text-white rounded-xl p-10 shadow-sm space-y-3">
+        <span class="text-xs font-bold text-emerald-300 uppercase tracking-widest">E-SIDIF • Elektronik Sistem Informasi Difteri</span>
+        <h2 class="text-3xl font-black">${d.regionTitle}</h2>
+        <p class="text-sm text-emerald-100">Laporan Surveilans Epidemiologi Difteri • Periode ${d.selectedYear} • Diperbarui ${d.generatedAt}</p>
+      </div>
+
+      <div class="slide-pdf-page bg-white rounded-xl p-7 border border-slate-300 shadow-sm space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+          <h4 class="text-lg font-black text-slate-800">Ringkasan Indikator &amp; Peta Dinamis — ${d.regionTitle}</h4>
+          <span class="text-xs font-bold text-slate-400">Slide 2</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-5 grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 bg-slate-100 rounded-lg border border-slate-200"><span class="text-slate-500 block">Total Kasus</span><strong class="text-xl font-black text-slate-900">${d.total}</strong></div>
+            <div class="p-3 bg-slate-100 rounded-lg border border-slate-200"><span class="text-slate-500 block">Diperiksa Spesimen</span><strong class="text-xl font-black text-slate-900">${d.specCount}</strong></div>
+            <div class="p-3 bg-rose-50 rounded-lg border border-rose-200"><span class="text-rose-700 block">Positivity Rate</span><strong class="text-xl font-black text-rose-700">${d.pr}% (${d.pos}+)</strong></div>
+            <div class="p-3 bg-slate-100 rounded-lg border border-slate-200"><span class="text-slate-500 block">CFR</span><strong class="text-xl font-black text-slate-900">${d.cfr}% (${d.dead})</strong></div>
+            <div class="p-3 bg-slate-100 rounded-lg border border-slate-200"><span class="text-slate-500 block">Terapi ADS</span><strong class="text-xl font-black text-blue-700">${d.adsPct}%</strong></div>
+            <div class="p-3 bg-emerald-50 rounded-lg border border-emerald-200"><span class="text-emerald-700 block">PE &lt;24 Jam</span><strong class="text-xl font-black text-emerald-700">${d.pePct}%</strong></div>
+          </div>
+          <div class="md:col-span-7">
+            ${d.mapImg ? `<img src="${d.mapImg}" class="w-full rounded-lg border border-slate-300" alt="Peta Wilayah">` : `<div class="p-8 bg-slate-100 rounded-lg text-center text-xs text-slate-500">Peta sedang dimuat...</div>`}
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-pdf-page bg-white rounded-xl p-7 border border-slate-300 shadow-sm space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+          <h4 class="text-lg font-black text-slate-800">Kurva Epidemiologi &amp; Analisis Imunisasi + Kontak Erat</h4>
+          <span class="text-xs font-bold text-slate-400">Slide 3</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${d.epiImg ? `<img src="${d.epiImg}" class="w-full rounded border border-slate-200">` : ""}
+          ${d.imunImg ? `<img src="${d.imunImg}" class="w-full rounded border border-slate-200">` : ""}
+        </div>
+        <div class="grid grid-cols-4 gap-2 text-center text-xs pt-2">
+          <div class="p-2 bg-slate-100 rounded">Kontak Rumah: <strong>${d.kr}</strong></div>
+          <div class="p-2 bg-slate-100 rounded">Sekolah/Kerja: <strong>${d.ks}</strong></div>
+          <div class="p-2 bg-slate-100 rounded">Tetangga (KT): <strong>${d.kt}</strong></div>
+          <div class="p-2 bg-slate-100 rounded">Bermain (KB): <strong>${d.kb}</strong></div>
+        </div>
+      </div>
+
+      ${recSlideHtml}
+    `;
+
+    document.getElementById("modal-slide-preview").classList.remove("hidden");
+  },
+
+  printSlidePdf() {
+    document.body.classList.add("printing-slides");
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove("printing-slides");
+    }, 1000);
+  },
+
+  closeSlidePdfPreview() {
+    document.body.classList.remove("printing-slides");
+    const m = document.getElementById("modal-slide-preview");
+    if (m) m.classList.add("hidden");
   }
 };
 

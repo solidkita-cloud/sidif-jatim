@@ -36,9 +36,10 @@ window.SIDIF_FORMS = {
   },
 
   // 2. Hitung Total Dosis Vaksin Difteri (DPT + DT + Td) Berdasarkan Umur Resmi Kemenkes:
-  // - s/d 18 bulan (bayi & baduta): Wajib 3x imunisasi untuk Lengkap (Hijau).
-  // - setelah 18 bulan s/d 5 tahun: Wajib 4x imunisasi (3 dasar + 1 booster 18 bln) untuk Lengkap (Hijau).
-  // - Usia > 5 tahun (anak sekolah & dewasa): Wajib >= 4 dosis untuk Lengkap.
+  // - s/d 18 bulan: Wajib >= 3 dosis untuk Lengkap.
+  // - > 18 bulan s/d 6 tahun: Wajib >= 4 dosis untuk Lengkap.
+  // - > 6 tahun s/d 7 tahun: Wajib >= 5 dosis untuk Lengkap.
+  // - 7 tahun s/d 11 tahun (& dewasa): Wajib >= 6 dosis untuk Lengkap.
   calculateDoses(dptVal, dtVal, tdVal, ageYears = null, ageMonths = null) {
     let dptCount = 0;
     if (dptVal === "1") dptCount = 1;
@@ -69,40 +70,53 @@ window.SIDIF_FORMS = {
       statusImunisasi = "Tidak diimunisasi";
       isLengkap = false;
     } else {
+      const hasAge = (ageYears !== null || ageMonths !== null);
       const ageTotalMonths = (ageYears !== null ? ageYears * 12 : 0) + (ageMonths !== null ? ageMonths : 0);
 
-      // 1. Usia s/d 18 Bulan (Wajib minimal 3x imunisasi untuk status Lengkap)
-      if (ageTotalMonths <= 18 && (ageYears !== null || ageMonths !== null)) {
+      // 1. Usia s/d 18 Bulan -> Minimal 3 dosis
+      if (hasAge && ageTotalMonths <= 18) {
         if (total >= 3) {
           label = `Lengkap (${total} Dosis s/d 18 Bln)`;
           statusImunisasi = "Imunisasi lengkap";
           isLengkap = true;
         } else {
-          label = `${total} Dosis (Belum Lengkap)`;
+          label = `${total} Dosis (Belum Lengkap, butuh >=3)`;
           statusImunisasi = "Imunisasi belum lengkap";
           isLengkap = false;
         }
       }
-      // 2. Usia setelah 18 Bulan s/d 5 Tahun (Wajib 4x imunisasi untuk status Lengkap)
-      else if (ageTotalMonths > 18 && ageTotalMonths <= 60 && (ageYears !== null || ageMonths !== null)) {
+      // 2. Usia > 18 Bulan s/d 6 Tahun -> Minimal 4 dosis
+      else if (hasAge && ageTotalMonths > 18 && ageTotalMonths <= 72) {
         if (total >= 4) {
-          label = `Lengkap (${total} Dosis s/d 5 Th)`;
+          label = `Lengkap (${total} Dosis s/d 6 Th)`;
           statusImunisasi = "Imunisasi lengkap";
           isLengkap = true;
         } else {
-          label = `${total} Dosis (Belum Lengkap)`;
+          label = `${total} Dosis (Belum Lengkap, butuh >=4)`;
           statusImunisasi = "Imunisasi belum lengkap";
           isLengkap = false;
         }
       }
-      // 3. Usia > 5 Tahun (Anak Sekolah & Dewasa - Wajib >= 4 dosis)
+      // 3. Usia > 6 Tahun s/d 7 Tahun -> Minimal 5 dosis
+      else if (hasAge && ageTotalMonths > 72 && ageTotalMonths <= 84) {
+        if (total >= 5) {
+          label = `Lengkap (${total} Dosis >6-7 Th)`;
+          statusImunisasi = "Imunisasi lengkap";
+          isLengkap = true;
+        } else {
+          label = `${total} Dosis (Belum Lengkap, min 5 dosis)`;
+          statusImunisasi = "Imunisasi belum lengkap";
+          isLengkap = false;
+        }
+      }
+      // 4. Usia 7 Tahun s/d 11 Tahun (& Dewasa > 7 Th) -> Minimal 6 dosis
       else {
-        if (total >= 4) {
-          label = `Lengkap (${total} Dosis)`;
+        if (total >= 6) {
+          label = `Lengkap (${total} Dosis 7-11 Th / Dewasa)`;
           statusImunisasi = "Imunisasi lengkap";
           isLengkap = true;
         } else {
-          label = `${total} Dosis (Belum Lengkap)`;
+          label = `${total} Dosis (Belum Lengkap, min 6 dosis)`;
           statusImunisasi = "Imunisasi belum lengkap";
           isLengkap = false;
         }
@@ -207,6 +221,52 @@ window.SIDIF_FORMS = {
       badgeClass: "bg-amber-100 text-amber-800 border-amber-300",
       penjelasan: "Tidak dilakukan pemeriksaan lab / spesimen tidak diambil, klasifikasi ditegakkan berdasarkan gejala klinis."
     };
+  },
+
+  // 6B. Aturan Inklusi Hitungan Spesimen Bagian V:
+  // Apabila Bagian V diisi (tanggal ambil/kirim atau hasil bukan "Tidak Periksa"),
+  // data masuk hitungan "Diperiksa Spesimen". Jika kosong seluruhnya, tidak dihitung sebagai spesimen.
+  isSpecimenExamined(c) {
+    if (!c) return false;
+    const isFilledDate = (v) => !!(v && String(v).trim() !== "" && String(v).trim() !== "-");
+    if (
+      isFilledDate(c.tanggalAmbilHidung) ||
+      isFilledDate(c.tanggalAmbilTenggorok) ||
+      isFilledDate(c.tanggalKirimHidung) ||
+      isFilledDate(c.tanggalKirimTenggorok) ||
+      isFilledDate(c.tanggalAmbilSpesimen)
+    ) {
+      return true;
+    }
+    const validHasil = new Set(["Positif", "Negatif", "Pending"]);
+    if (
+      validHasil.has(c.hasilKulturHidung) ||
+      validHasil.has(c.hasilKulturTenggorok) ||
+      validHasil.has(c.hasilKultur)
+    ) {
+      return true;
+    }
+    if (c.statusLab && !["-", "Tidak Periksa", ""].includes(c.statusLab)) {
+      return true;
+    }
+    return false;
+  },
+
+  // 6C. Validasi Wajib Tanggal Kirim Spesimen Jika Tanggal Ambil Diisi
+  validateSpecimenDates(tglAmbilH, tglKirimH, tglAmbilT, tglKirimT) {
+    if (tglAmbilH && !tglKirimH) {
+      return { valid: false, fieldId: "form-tgl-kirim-hidung", message: "BAGIAN V WAJIB: Tanggal Ambil Spesimen Hidung sudah diisi, maka Tanggal Kirim Spesimen Hidung wajib diisi." };
+    }
+    if (tglAmbilH && tglKirimH && new Date(tglKirimH) < new Date(tglAmbilH)) {
+      return { valid: false, fieldId: "form-tgl-kirim-hidung", message: "BAGIAN V VALIDASI: Tanggal Kirim Spesimen Hidung tidak boleh lebih awal dari Tanggal Ambil." };
+    }
+    if (tglAmbilT && !tglKirimT) {
+      return { valid: false, fieldId: "form-tgl-kirim-tenggorok", message: "BAGIAN V WAJIB: Tanggal Ambil Spesimen Tenggorok sudah diisi, maka Tanggal Kirim Spesimen Tenggorok wajib diisi." };
+    }
+    if (tglAmbilT && tglKirimT && new Date(tglKirimT) < new Date(tglAmbilT)) {
+      return { valid: false, fieldId: "form-tgl-kirim-tenggorok", message: "BAGIAN V VALIDASI: Tanggal Kirim Spesimen Tenggorok tidak boleh lebih awal dari Tanggal Ambil." };
+    }
+    return { valid: true };
   },
 
   // 7. Normalisasi Nama Indonesia (Hapus Singkatan & Samakan Variasi)

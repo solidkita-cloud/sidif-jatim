@@ -20291,10 +20291,14 @@ window.SIDIF_STORE = {
   // Inisialisasi Database
   init() {
     const MIGRATION_KEY = 'sidif_migration_v4_applied';
+    const CLEARED_KEY = 'sidif_cleared_permanently';
     const stored = localStorage.getItem(STORAGE_KEYS.CASES);
     const migrationDone = localStorage.getItem(MIGRATION_KEY);
+    const permanentlyCleared = localStorage.getItem(CLEARED_KEY) === 'true';
 
-    if (!stored) {
+    if (permanentlyCleared) {
+      if (!stored) localStorage.setItem(STORAGE_KEYS.CASES, "[]");
+    } else if (!stored) {
       // Database masih kosong sama sekali (pemasangan pertama)
       localStorage.setItem(STORAGE_KEYS.CASES, JSON.stringify(SEED_CASES));
       localStorage.setItem(MIGRATION_KEY, 'true');
@@ -20441,13 +20445,63 @@ window.SIDIF_STORE = {
     return logs.slice(0, limit);
   },
 
-  // Pengaturan Teks Welcome
+  // Pengaturan Teks Welcome & Kode Buka Penyamaran
   getSettings() {
     return JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || "{}");
   },
 
   saveSettings(settings) {
     localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+  },
+
+  getMaskUnlockKey() {
+    return localStorage.getItem("sidif_mask_unlock_key") || "@Sid1fKEY";
+  },
+
+  saveMaskUnlockKey(newKey) {
+    const clean = (newKey || "").trim();
+    if (clean) {
+      localStorage.setItem("sidif_mask_unlock_key", clean);
+    }
+  },
+
+  // Riwayat Login Terakhir & Lokasi (Username | Password | Login Terakhir | Lokasi)
+  getLoginHistory() {
+    try {
+      return JSON.parse(localStorage.getItem("sidif_login_history") || "{}");
+    } catch (e) {
+      return {};
+    }
+  },
+
+  recordLoginHistory(username, locationText) {
+    if (!username) return;
+    const hist = this.getLoginHistory();
+    const key = username.toUpperCase();
+    hist[key] = {
+      lastLoginAt: new Date().toISOString(),
+      location: locationText || (hist[key] && hist[key].location) || "Tidak Terdeteksi (Offline)"
+    };
+    localStorage.setItem("sidif_login_history", JSON.stringify(hist));
+  },
+
+  updateLoginLocation(username, locationText) {
+    if (!username || !locationText) return;
+    const hist = this.getLoginHistory();
+    const key = username.toUpperCase();
+    if (!hist[key]) hist[key] = { lastLoginAt: new Date().toISOString() };
+    hist[key].location = locationText;
+    localStorage.setItem("sidif_login_history", JSON.stringify(hist));
+  },
+
+  // Bersihkan Semua Data Permanen (Admin Only - Kunci @Sid1fKEY)
+  clearAllDataPermanently(adminUsername) {
+    localStorage.setItem("sidif_cleared_permanently", "true");
+    localStorage.setItem("sidif_migration_v4_applied", "true");
+    localStorage.setItem(STORAGE_KEYS.CASES, "[]");
+    localStorage.setItem("sidif_alerts_v3", "[]");
+    this.logAudit(adminUsername || "SUPERADMIN", "CLEAR_ALL_DATA_PERMANENT", "Membersihkan seluruh data kasus, kontak erat, dan notifikasi secara permanen (0 kasus).");
+    return true;
   }
 };
 

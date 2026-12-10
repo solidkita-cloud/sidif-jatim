@@ -11,6 +11,7 @@
   <script src="vendor/leaflet.js"></script>
   <script src="vendor/chart.js"></script>
   <script src="vendor/xlsx.bundle.js"></script>
+  <script src="vendor/pptxgen.bundle.js"></script>
   <!-- Google Cloud Firebase SDK (Real-Time Firestore & Offline Cache) -->
   <script src="vendor/firebase-app-compat.js"></script>
   <script src="vendor/firebase-firestore-compat.js"></script>
@@ -18,205 +19,287 @@
   <!-- Custom Healthcare Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
+<body class="font-mode-lg bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
 
   <!-- ========================================================================= -->
-  <!-- 1. VIEW: WELCOME & SPLASH SCREEN (E-SIDIF CINEMATIC SPLASH)                 -->
+  <!-- 1. VIEW: WELCOME & SPLASH SCREEN (2-KOLOM + AUTO HILANG 5 DETIK)         -->
   <!-- ========================================================================= -->
-  <section id="view-welcome" class="app-view min-h-screen bg-gradient-to-b from-white via-slate-50 to-emerald-50/20 flex flex-col items-center justify-center p-6 text-center select-none cursor-pointer" onclick="window.SIDIF_APP.dismissSplash()">
-    <div class="max-w-xl mx-auto flex flex-col items-center" onclick="event.stopPropagation()">
+  <section id="view-welcome" class="app-view min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 flex items-center justify-center p-4 sm:p-8 select-none cursor-pointer" onclick="window.SIDIF_APP.dismissSplash()">
+    <div class="max-w-5xl w-full mx-auto bg-white/95 border border-slate-200 rounded-3xl shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12" onclick="event.stopPropagation()">
       
-      <!-- Brand E-SIDIF (Huruf E Tua, SIDIF Segar Seirama) -->
-      <div class="relative mb-2">
-        <h1 class="text-6xl sm:text-7xl md:text-8xl font-black tracking-tight leading-none drop-shadow-xs">
-          <span class="text-[#064E3B]">E-</span><span class="text-[#10B981]">SIDIF</span>
-        </h1>
-        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold uppercase tracking-widest border border-emerald-200 mt-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>Jawa Timur</span>
+      <!-- SISI KIRI: VISUAL GAMBAR & PENJELASAN PENDUKUNG -->
+      <div class="md:col-span-6 bg-gradient-to-br from-[#064E3B] via-[#0A5A39] to-[#0F7A4F] text-white p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-white/5 pointer-events-none"></div>
+        <div class="absolute -left-10 -bottom-10 w-36 h-36 rounded-full bg-emerald-400/10 pointer-events-none"></div>
+
+        <div class="relative z-10 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-bold uppercase tracking-wider text-emerald-100">
+            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+            <span>Dinas Kesehatan Provinsi Jawa Timur</span>
+          </div>
+
+          <!-- Visual Ilustrasi Surveilans Kesehatan & Peta Jawa Timur -->
+          <div class="bg-slate-900/35 border border-white/15 rounded-2xl p-4 flex items-center justify-center">
+            <svg viewBox="0 0 360 150" class="w-full max-w-[300px] h-auto" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="welcomeWave" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#34D399" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#10B981" stop-opacity="0.08"/>
+                </linearGradient>
+              </defs>
+              <rect x="8" y="8" width="344" height="134" rx="14" fill="url(#welcomeWave)" stroke="#6EE7B7" stroke-opacity="0.35"/>
+              <!-- Siluet Grafik Surveilans & Radar Wilayah -->
+              <polyline points="26,112 72,96 112,102 152,64 190,42 228,74 274,56 328,34" fill="none" stroke="#6EE7B7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="190" cy="42" r="7" fill="#F87171" stroke="#FFFFFF" stroke-width="2"/>
+              <circle cx="152" cy="64" r="5" fill="#FBBF24" stroke="#FFFFFF" stroke-width="1.5"/>
+              <circle cx="274" cy="56" r="5" fill="#34D399" stroke="#FFFFFF" stroke-width="1.5"/>
+              <circle cx="328" cy="34" r="6" fill="#34D399" stroke="#FFFFFF" stroke-width="2"/>
+              <!-- Ikon Medis / Stetoskop Shield -->
+              <rect x="26" y="22" width="84" height="24" rx="6" fill="#064E3B" fill-opacity="0.75" stroke="#6EE7B7" stroke-opacity="0.5"/>
+              <text x="68" y="38" text-anchor="middle" fill="#ECFDF5" font-size="10" font-weight="bold" font-family="sans-serif">38 KAB / KOTA</text>
+              <text x="180" y="130" text-anchor="middle" fill="#D1FAE5" font-size="10" font-weight="bold" font-family="sans-serif">DETEKSI DINI • PELACAKAN KONTAK • IMUNISASI</text>
+            </svg>
+          </div>
+
+          <div class="space-y-2">
+            <h2 class="text-lg font-extrabold text-white leading-snug">
+              Pemantauan Terpadu Surveilans Difteri Berbasis Wilayah
+            </h2>
+            <p class="text-xs text-emerald-100/90 leading-relaxed">
+              Mendukung penyelidikan epidemiologi cepat (&lt;24 jam), pemantauan kontak erat 4 lingkungan, validasi spesimen BBLKM, serta portal edukasi masyarakat Jawa Timur — siap digunakan secara online maupun offline.
+            </p>
+          </div>
+        </div>
+
+        <div class="relative z-10 pt-5 mt-5 border-t border-white/15 flex items-center justify-between text-[11px] text-emerald-100/80">
+          <span>Standar Form DIF-1, DIF-2, DIF-3, DIF-4</span>
+          <span class="font-mono font-bold text-white">Kemenkes RI</span>
         </div>
       </div>
-      
-      <!-- Kepanjangan & Instansi Resmi -->
-      <p class="text-xl sm:text-2xl font-black text-slate-800 tracking-wide mt-3 mb-1">
-        Elektronik Sistem Informasi Difteri
-      </p>
-      
-      <p class="text-xs sm:text-sm text-slate-500 font-semibold tracking-wider uppercase mb-7">
-        Dinas Kesehatan Provinsi Jawa Timur • 38 Kabupaten / Kota
-      </p>
 
-      <!-- Loading Bar Progresif (3.5 Detik Auto-Transition) -->
-      <div class="w-64 sm:w-80 max-w-full mx-auto space-y-2 mb-6">
-        <div class="h-2 w-full bg-slate-200/80 rounded-full overflow-hidden p-0.5 border border-slate-300/40">
-          <div id="splash-progress-bar" class="h-full bg-gradient-to-r from-[#064E3B] via-[#0F7A4F] to-[#10B981] rounded-full transition-all duration-100 ease-out" style="width: 0%;"></div>
+      <!-- SISI KANAN: JUDUL UTAMA E-SIDIF & TOMBOL BUKA DASHBOARD SURVEILANS -->
+      <div class="md:col-span-6 p-7 sm:p-10 flex flex-col items-center justify-center text-center bg-white">
+        <div class="relative mb-2">
+          <h1 class="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-none">
+            <span class="text-[#064E3B]">E-</span><span class="text-[#10B981]">SIDIF</span>
+          </h1>
+          <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold uppercase tracking-widest border border-emerald-200 mt-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Jawa Timur</span>
+          </div>
         </div>
-        <div class="flex items-center justify-between text-[11px] text-slate-400">
-          <span class="flex items-center gap-1.5 font-medium text-slate-500">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-            <span>Memuat basis data surveilans...</span>
-          </span>
-          <span id="splash-timer-text" class="font-mono font-bold text-emerald-700">4s</span>
+
+        <p class="text-lg sm:text-xl font-black text-slate-800 tracking-wide mt-3 mb-1 uppercase">
+          ELEKTRONIK SISTEM INFORMASI DIFTERI
+        </p>
+        <p class="text-xs text-slate-500 font-semibold tracking-wider uppercase mb-6">
+          Pusat Data &amp; Informasi Penanggulangan Difteri
+        </p>
+
+        <!-- Loading Bar Progresif (5 Detik Auto-Transition) -->
+        <div class="w-64 sm:w-80 max-w-full mx-auto space-y-2 mb-6">
+          <div class="h-2 w-full bg-slate-200 rounded-full overflow-hidden p-0.5 border border-slate-300/40">
+            <div id="splash-progress-bar" class="h-full bg-gradient-to-r from-[#064E3B] via-[#0F7A4F] to-[#10B981] rounded-full transition-all duration-100 ease-out" style="width: 0%;"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span class="flex items-center gap-1.5 font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+              <span>Membuka sistem otomatis dalam...</span>
+            </span>
+            <span id="splash-timer-text" class="font-mono font-bold text-emerald-700">5s</span>
+          </div>
         </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button type="button" onclick="window.SIDIF_APP.dismissSplash()" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0F7A4F] hover:bg-[#0A5A39] text-white text-sm font-bold shadow-md transition transform hover:-translate-y-0.5 cursor-pointer">
+            <span>Buka Dashboard Surveilans</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </button>
+          <button type="button" onclick="event.stopPropagation(); window.SIDIF_APP.dismissSplash('edukasi');" class="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300 transition cursor-pointer">
+            <span>Portal Edukasi Masyarakat</span>
+          </button>
+        </div>
+
+        <p class="mt-6 text-[11px] text-slate-400">
+          Klik tombol di atas atau tunggu 5 detik untuk masuk ke dashboard
+        </p>
       </div>
-
-      <!-- Tombol Lewati & Keterangan -->
-      <button type="button" onclick="window.SIDIF_APP.dismissSplash()" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 text-xs font-bold border border-slate-300 shadow-2xs hover:shadow-xs transition transform hover:-translate-y-0.5 cursor-pointer">
-        <span>Langsung Buka Dashboard</span>
-        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-      </button>
-
-      <p class="mt-8 text-[11px] text-slate-400">
-        Klik di mana saja atau tunggu sejenak untuk langsung membuka sistem
-      </p>
     </div>
   </section>
 
 
   <!-- ========================================================================= -->
-  <!-- MAIN APP WRAPPER (HEADER, NAVBAR, CONTENT)                               -->
+  <!-- MAIN APP WRAPPER (STICKY BLACK LEFT SIDEBAR + MAIN WORKSPACE)             -->
   <!-- ========================================================================= -->
-  <div id="main-app-container" class="flex-1 flex flex-col">
+  <div id="main-app-container" class="flex-1 flex flex-col lg:flex-row min-h-screen">
 
-    <!-- STICKY HEADER -->
-    <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <!-- MOBILE TOP BAR (MUNCUL DI LAYAR KECIL SAAT SIDEBAR COLLAPSE) -->
+    <div class="no-print lg:hidden bg-[#090D16] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-md">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="window.SIDIF_APP.showView('welcome'); window.SIDIF_APP.initSplash();">
+        <span class="text-lg font-black"><span class="text-emerald-400">E-</span><span class="text-white">SIDIF</span></span>
+        <span class="text-[10px] px-2 py-0.5 bg-emerald-900 text-emerald-200 font-bold rounded uppercase">Jatim</span>
+      </div>
+      <button type="button" onclick="document.getElementById('app-sidebar').classList.toggle('hidden')" class="btn-compact px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-lg border border-slate-700 cursor-pointer">
+        ☰ Menu &amp; Login
+      </button>
+    </div>
+
+    <!-- STICKY LEFT SIDEBAR (BLOK HITAM RAPI: IDENTITAS, AREA LOGIN, MENU BAR) -->
+    <aside id="app-sidebar" class="no-print sidif-sidebar hidden lg:flex lg:w-72 shrink-0 bg-[#090D16] text-slate-100 flex-col justify-between lg:sticky lg:top-0 lg:h-screen overflow-y-auto border-r border-slate-800 z-40 shadow-xl">
+      <div class="p-4 space-y-4">
         
-        <!-- Title (Logo E-SIDIF Harmonis) -->
-        <div class="flex items-center gap-3 cursor-pointer" onclick="window.SIDIF_APP.showView('welcome'); window.SIDIF_APP.initSplash();">
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="text-xl font-black tracking-tight leading-tight">
-                <span class="text-[#064E3B]">E-</span><span class="text-[#10B981]">SIDIF</span>
-              </h2>
-              <span class="text-[10px] px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded uppercase">Jawa Timur</span>
-            </div>
-            <p class="text-[10px] text-slate-500 font-bold tracking-wide uppercase">ELEKTRONIK SISTEM INFORMASI DIFTERI</p>
+        <!-- Logo & Subjudul (Klik kembali ke Welcome) -->
+        <div class="pb-3 border-b border-slate-800 cursor-pointer" onclick="window.SIDIF_APP.showView('welcome'); window.SIDIF_APP.initSplash();">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-2xl font-black tracking-tight leading-none">
+              <span class="text-emerald-400">E-</span><span class="text-white">SIDIF</span>
+            </h2>
+            <span class="text-[10px] px-2 py-0.5 bg-emerald-950 text-emerald-300 font-bold rounded border border-emerald-700/60 uppercase">Jawa Timur</span>
           </div>
+          <p class="text-[10px] text-slate-400 font-bold tracking-wider uppercase mt-1.5">ELEKTRONIK SISTEM INFORMASI DIFTERI</p>
         </div>
 
-        <!-- Navigation Tabs -->
-        <nav class="flex items-center gap-1 text-sm font-semibold">
-          <button id="nav-dashboard" onclick="window.SIDIF_APP.showView('dashboard')" class="px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 cursor-pointer transition">Dashboard & Peta</button>
-          <button id="nav-table" onclick="window.SIDIF_APP.showView('table-data')" class="hidden px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 cursor-pointer transition">Tabel Kasus & Form DIF-3</button>
-          <button id="nav-download" onclick="window.SIDIF_APP.showView('download-center')" class="px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 flex items-center gap-1.5 cursor-pointer transition">
-            <svg class="w-4 h-4 text-[#0F7A4F]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            <span>Pusat Unduhan & Juknis</span>
-          </button>
-          <button id="nav-worklist" onclick="window.SIDIF_APP.showView('form-input')" class="hidden px-3 py-2 bg-emerald-50 text-[#0F7A4F] rounded-lg hover:bg-emerald-100 flex items-center gap-1.5 font-bold cursor-pointer transition">
-            <span>+ Input Kasus (Form DIF-3)</span>
-          </button>
-          <button id="nav-admin" onclick="window.SIDIF_APP.showView('admin')" class="hidden px-3 py-2 rounded-lg hover:bg-slate-100 text-purple-700 font-bold cursor-pointer transition">Panel Admin</button>
-        </nav>
-
-        <!-- Right Side: Font Resizer, Notification Bell & Auth Controls -->
-          <!-- Cloud Firestore Sync Status Badge -->
-          <div id="cloud-status-badge" onclick="document.getElementById('modal-cloud-config').classList.remove('hidden')" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 border border-amber-300 rounded-lg text-[11px] font-bold text-amber-800 shadow-2xs cursor-pointer hover:bg-amber-100 transition">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-            <span>Database Lokal</span>
-          </div>
-        <div class="flex items-center gap-3">
-          <!-- Text Resizer for Users Aged 40+ -->
-          <div class="hidden sm:flex items-center bg-slate-100 rounded-lg p-0.5 text-xs font-bold text-slate-600">
-            <button onclick="document.body.className = '';" class="px-2 py-1 rounded bg-white shadow-xs">Normal</button>
-            <button onclick="document.body.className = 'font-mode-lg';" class="px-2 py-1 rounded hover:text-black">Besar</button>
-            <button onclick="document.body.className = 'font-mode-xl';" class="px-2 py-1 rounded hover:text-black">Sangat Besar</button>
-          </div>
-
-          <!-- Active Presence Indicator (Petugas Online - Terkunci & Muncul Hanya Setelah Login) -->
-          <button id="online-users-badge" onclick="window.SIDIF_APP.toggleOnlinePresenceModal()" class="hidden items-center gap-1.5 px-2.5 py-1 bg-emerald-50 border border-emerald-300 rounded-lg text-[11px] font-bold text-emerald-800 shadow-2xs hover:bg-emerald-100 transition cursor-pointer" title="Klik untuk memantau petugas kabupaten/kota yang sedang aktif">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-            <span id="online-users-count">1 Petugas Online</span>
-          </button>
-
-          <!-- Notification Bell with Rich Dropdown List (Terkunci & Muncul Hanya Setelah Login) -->
-          <div class="relative hidden" id="notification-container">
-            <button id="btn-bell" onclick="window.SIDIF_APP.toggleNotificationDropdown()" class="w-10 h-10 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600 relative transition cursor-pointer" title="Daftar Notifikasi & Peringatan Masuk">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-              <span id="bell-counter" class="hidden absolute top-1 right-1 min-w-[18px] h-[18px] px-1 bg-red-600 text-white text-[10px] font-black rounded-full flex items-center justify-center shadow-xs">0</span>
-            </button>
-
-            <!-- Dropdown Menu Riwayat Notifikasi -->
-            <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden animate-in fade-in">
-              <div class="p-3.5 bg-slate-900 text-white flex justify-between items-center">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-                  <h4 class="text-xs font-black uppercase tracking-wider">Kotak Notifikasi Surveilans</h4>
-                </div>
-                <button onclick="window.SIDIF_APP.markAllNotificationsRead()" class="text-[10px] text-emerald-300 hover:text-white underline font-semibold cursor-pointer">
-                  Tandai Sudah Dibaca
-                </button>
-              </div>
-              <div id="notification-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs">
-                <!-- Disuntikkan secara dinamis -->
-              </div>
-              <div class="p-2.5 bg-slate-50 text-center border-t border-slate-200">
-                <span class="text-[10px] text-slate-500 font-medium">Terhubung Cloud Real-Time dengan 38 Kabupaten / Kota</span>
-              </div>
+        <!-- AREA LOGIN & STATUS PETUGAS DI SIDEBAR KIRI -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <span>Akses Petugas</span>
+            <div id="cloud-status-badge" onclick="document.getElementById('modal-cloud-config').classList.remove('hidden')" class="flex items-center gap-1 px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] font-bold text-amber-300 cursor-pointer hover:bg-slate-700 transition">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span>Lokal</span>
             </div>
           </div>
 
-          <!-- Login Button / User Session Pill -->
-          <button id="header-login-btn" onclick="document.getElementById('login-bar').classList.toggle('hidden')" class="px-4 py-2 bg-[#0F7A4F] hover:bg-[#15803D] text-white text-xs font-bold rounded-lg shadow-sm flex items-center gap-1.5">
+          <button id="header-login-btn" onclick="document.getElementById('login-bar').classList.toggle('hidden')" class="w-full btn-compact px-3 py-2 bg-[#0F7A4F] hover:bg-[#10B981] text-white text-xs font-bold rounded-lg shadow-sm flex items-center justify-center gap-1.5 cursor-pointer transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
             <span>MASUK PETUGAS</span>
           </button>
 
-          <!-- Tombol Akses Portal Unduh Laporan Eksekutif & Kelola Data (HANYA MUNCUL UNTUK SUPER ADMIN PROVINSI) -->
-          <button id="header-admin-export-btn" onclick="window.SIDIF_APP.openSuperAdminExportModal()" class="hidden px-3.5 py-2 bg-slate-900 hover:bg-black text-amber-300 hover:text-amber-200 border border-amber-400/40 text-xs font-bold rounded-lg shadow-sm flex items-center gap-1.5 cursor-pointer transition" title="Khusus Super Admin Dinkes Provinsi: Unduh Rekapitulasi Kasus, Laporan Excel & Kelola Data">
-            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <!-- User Session Pill (Saat Login) -->
+          <div id="header-user-badge" class="hidden bg-emerald-950/70 border border-emerald-700/60 p-2.5 rounded-lg text-xs space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+              <span id="user-display-name" class="font-bold text-emerald-100 leading-tight break-words">SIDIF_SDA</span>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-emerald-800/60">
+              <span id="user-login-location-pill" class="text-[10px] text-emerald-300/80 truncate">Sesi Aktif</span>
+              <button onclick="window.SIDIF_AUTH.logout(); window.SIDIF_APP.updateAuthUi(null); window.SIDIF_APP.showView('dashboard');" class="btn-compact text-rose-400 hover:text-rose-300 font-bold text-[11px] underline cursor-pointer">Keluar</button>
+            </div>
+          </div>
+
+          <!-- Notifikasi & Presence (Muncul Saat Login) -->
+          <div class="flex items-center gap-1.5">
+            <button id="online-users-badge" onclick="window.SIDIF_APP.toggleOnlinePresenceModal()" class="hidden flex-1 btn-compact items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-[11px] font-bold text-emerald-300 hover:bg-slate-700 transition cursor-pointer" title="Pantau petugas aktif">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span id="online-users-count">1 Online</span>
+            </button>
+
+            <div class="relative hidden" id="notification-container">
+              <button id="btn-bell" onclick="window.SIDIF_APP.toggleNotificationDropdown()" class="btn-compact w-10 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-200 relative transition cursor-pointer" title="Kotak Notifikasi">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                <span id="bell-counter" class="hidden absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 bg-red-600 text-white text-[9px] font-black rounded-full flex items-center justify-center">0</span>
+              </button>
+
+              <!-- Dropdown Menu Riwayat Notifikasi -->
+              <div id="notification-dropdown" class="hidden fixed lg:left-72 left-4 top-24 w-80 sm:w-96 bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden animate-in fade-in">
+                <div class="p-3.5 bg-slate-900 text-white flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                    <h4 class="text-xs font-black uppercase tracking-wider">Kotak Notifikasi Surveilans</h4>
+                  </div>
+                  <button onclick="window.SIDIF_APP.markAllNotificationsRead()" class="btn-compact text-[10px] text-emerald-300 hover:text-white underline font-semibold cursor-pointer">
+                    Tandai Dibaca
+                  </button>
+                </div>
+                <div id="notification-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs">
+                  <!-- Disuntikkan secara dinamis -->
+                </div>
+                <div class="p-2.5 bg-slate-50 text-center border-t border-slate-200">
+                  <span class="text-[10px] text-slate-500 font-medium">Terhubung Real-Time dengan 38 Kabupaten / Kota</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button id="header-admin-export-btn" onclick="window.SIDIF_APP.openSuperAdminExportModal()" class="hidden w-full btn-compact px-3 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 text-[11px] font-bold rounded-lg flex items-center justify-center gap-1.5 cursor-pointer transition" title="Khusus Super Admin Dinkes Provinsi">
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             <span>KELOLA &amp; UNDUH LAPORAN</span>
           </button>
-
-          <div id="header-user-badge" class="hidden flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs">
-            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-            <span id="user-display-name" class="font-bold text-emerald-900">SIDIF_SDA</span>
-            <button onclick="window.SIDIF_AUTH.logout(); window.SIDIF_APP.updateAuthUi(null); window.SIDIF_APP.showView('dashboard');" class="text-red-600 hover:text-red-800 font-bold ml-2 underline">Keluar</button>
-          </div>
         </div>
+
+        <!-- MENU NAVIGASI UTAMA SIDEBAR KIRI -->
+        <nav class="space-y-1.5 text-xs font-semibold">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2 block mb-1">Menu Navigasi</span>
+          <button id="nav-dashboard" onclick="window.SIDIF_APP.showView('dashboard')" class="w-full btn-compact text-left px-3 py-2.5 rounded-lg bg-emerald-600 text-white font-bold flex items-center gap-2 cursor-pointer transition">
+            <span>📊 Dashboard &amp; Peta</span>
+          </button>
+          <button id="nav-edukasi" onclick="window.SIDIF_APP.showView('edukasi')" class="w-full btn-compact text-left px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 flex items-center gap-2 cursor-pointer transition">
+            <span>📖 Portal Edukasi Masyarakat</span>
+          </button>
+          <button id="nav-download" onclick="window.SIDIF_APP.showView('download-center')" class="w-full btn-compact text-left px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 flex items-center gap-2 cursor-pointer transition">
+            <span>📁 Dokumen, DIF-3 &amp; Juknis</span>
+          </button>
+          <button id="nav-table" onclick="window.SIDIF_APP.showView('table-data')" class="hidden w-full btn-compact text-left px-3 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 flex items-center gap-2 cursor-pointer transition">
+            <span>📋 Tabel Kasus &amp; Form DIF-3</span>
+          </button>
+          <button id="nav-worklist" onclick="window.SIDIF_APP.showView('form-input')" class="hidden w-full btn-compact text-left px-3 py-2.5 rounded-lg bg-emerald-950/80 border border-emerald-700/60 text-emerald-300 hover:bg-emerald-900 font-bold flex items-center gap-2 cursor-pointer transition">
+            <span>+ Input Kasus (Form DIF-3)</span>
+          </button>
+          <button id="nav-admin" onclick="window.SIDIF_APP.showView('admin')" class="hidden w-full btn-compact text-left px-3 py-2.5 rounded-lg hover:bg-slate-800 text-purple-300 font-bold flex items-center gap-2 cursor-pointer transition">
+            <span>🛡️ Panel Admin</span>
+          </button>
+        </nav>
 
       </div>
 
-      <!-- EXPANDABLE LOGIN BAR -->
-      <div id="login-bar" class="hidden bg-slate-100 border-t border-b border-slate-200 px-4 py-4">
-        <div class="max-w-4xl mx-auto">
+      <!-- Footer Info Sidebar -->
+      <div class="p-4 border-t border-slate-800 text-[10px] text-slate-400 space-y-1">
+        <p class="font-bold text-slate-300">Tampilan Terkunci: Mode Nyaman (Besar)</p>
+        <p>Dinas Kesehatan Prov. Jawa Timur &bull; v2.2</p>
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE AREA -->
+    <div id="app-content-area" class="flex-1 flex flex-col min-w-0">
+
+      <!-- EXPANDABLE LOGIN BAR (TERINTEGRASI DARI TOMBOL LOGIN SIDEBAR) -->
+      <div id="login-bar" class="no-print hidden bg-slate-900 text-white border-b border-slate-700 px-4 py-4 shadow-lg">
+        <div class="max-w-5xl mx-auto">
           <div class="flex justify-between items-center mb-2">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Portal Masuk Petugas Kabupaten / Kota & Provinsi Jawa Timur</h4>
-            <button onclick="document.getElementById('login-bar').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xs font-bold">✕ Tutup</button>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Portal Masuk Petugas Kabupaten / Kota &amp; Provinsi Jawa Timur</h4>
+            <button onclick="document.getElementById('login-bar').classList.add('hidden')" class="btn-compact text-slate-400 hover:text-white text-xs font-bold cursor-pointer">✕ Tutup</button>
           </div>
 
           <form onsubmit="event.preventDefault(); window.handleLoginSubmit();" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Username (Ringkas)</label>
-              <input type="text" id="login-username" placeholder="Contoh: SIDIF_SDA" class="w-full h-11 px-3 bg-white border border-slate-300 rounded text-xs font-bold uppercase focus:ring-2 focus:ring-[#0F7A4F]">
+              <label class="block text-xs font-bold text-slate-300 mb-1">Username (Ringkas)</label>
+              <input type="text" id="login-username" placeholder="Contoh: SIDIF_SDA" class="w-full h-11 px-3 bg-slate-800 text-white border border-slate-600 rounded text-xs font-bold uppercase focus:ring-2 focus:ring-emerald-500">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Kata Sandi</label>
-              <input type="password" id="login-password" placeholder="Default: 12345678" class="w-full h-11 px-3 bg-white border border-slate-300 rounded text-xs focus:ring-2 focus:ring-[#0F7A4F]">
+              <label class="block text-xs font-bold text-slate-300 mb-1">Kata Sandi</label>
+              <input type="password" id="login-password" placeholder="Default: 12345678" class="w-full h-11 px-3 bg-slate-800 text-white border border-slate-600 rounded text-xs focus:ring-2 focus:ring-emerald-500">
             </div>
             <div>
-              <button type="submit" class="w-full h-11 bg-[#0F7A4F] hover:bg-[#15803D] text-white text-xs font-bold rounded shadow">
+              <button type="submit" class="w-full h-11 bg-[#0F7A4F] hover:bg-[#10B981] text-white text-xs font-bold rounded shadow cursor-pointer">
                 MASUK KE SISTEM
               </button>
             </div>
             <div>
-              <button type="button" onclick="window.handleForgotTokenModal()" class="w-full h-11 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded">
+              <button type="button" onclick="window.handleForgotTokenModal()" class="w-full h-11 border border-slate-600 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded cursor-pointer">
                 Lupa Sandi? (Token 24 Jam)
               </button>
             </div>
           </form>
 
-          <div class="mt-3 pt-2 border-t border-slate-200 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-            <span class="font-bold">Uji Coba Cepat:</span>
-            <button onclick="window.fillDemoLogin('SIDIF_SDA')" class="px-2 py-1 bg-white hover:bg-slate-200 border rounded font-semibold text-slate-700">Akun Kab. Sidoarjo</button>
-            <button onclick="window.fillDemoLogin('SIDIF_SBY')" class="px-2 py-1 bg-white hover:bg-slate-200 border rounded font-semibold text-slate-700">Akun Kota Surabaya</button>
-            <button onclick="window.fillDemoLogin('SIDIF_JBG')" class="px-2 py-1 bg-white hover:bg-slate-200 border rounded font-semibold text-slate-700">Akun Kab. Jombang</button>
-            <button onclick="window.fillDemoLogin('SIDIF_SUPERADMIN')" class="px-2 py-1 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded font-semibold text-purple-800">Superadmin Provinsi</button>
-            <span class="ml-auto text-slate-400">Password default: <code>12345678</code></span>
+          <div class="mt-3 pt-2 border-t border-slate-800 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+            <span class="font-bold text-slate-300">Uji Coba Cepat:</span>
+            <button onclick="window.fillDemoLogin('SIDIF_SDA')" class="btn-compact px-2 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded font-semibold text-slate-200 cursor-pointer">Akun Kab. Sidoarjo</button>
+            <button onclick="window.fillDemoLogin('SIDIF_SBY')" class="btn-compact px-2 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded font-semibold text-slate-200 cursor-pointer">Akun Kota Surabaya</button>
+            <button onclick="window.fillDemoLogin('SIDIF_JBG')" class="btn-compact px-2 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded font-semibold text-slate-200 cursor-pointer">Akun Kab. Jombang</button>
+            <button onclick="window.fillDemoLogin('SIDIF_SUPERADMIN')" class="btn-compact px-2 py-1 bg-purple-950 hover:bg-purple-900 border border-purple-700 rounded font-semibold text-purple-200 cursor-pointer">Superadmin Provinsi</button>
+            <span class="ml-auto text-slate-400">Password default: <code class="text-emerald-300">12345678</code></span>
           </div>
         </div>
       </div>
-    </header>
 
 
     <!-- ========================================================================= -->
@@ -229,12 +312,26 @@
         <div>
           <div class="flex items-center gap-2 mb-1">
             <span class="px-2.5 py-0.5 bg-red-100 text-red-800 font-bold text-xs rounded uppercase tracking-wider">Laporan Resmi M1 – M43 Tahun 2026</span>
-            <span class="text-xs text-slate-400">Sumber Data: SIDIPro Dinkes Provinsi Jawa Timur</span>
+            <span class="text-xs text-slate-500">Sumber Data: SIDIPro Dinkes Provinsi Jawa Timur</span>
           </div>
           <h2 class="text-2xl font-black text-slate-800">Performa Surveilans Difteri di Jawa Timur</h2>
           <p id="dashboard-subtitle-region" class="text-xs text-slate-600 mt-0.5">
             Menampilkan data agregat: <strong class="text-[#0F7A4F]">Seluruh Jawa Timur (Provinsi)</strong>. Pilih kota/kabupaten di bawah untuk memfilter wilayah tertentu.
           </p>
+        </div>
+
+        <!-- PANEL EXPORT PRESENTASI & LIVE LINK (KHUSUS LEVEL LOGIN - TERSEMBUNYI UNTUK PUBLIK) -->
+        <div id="dashboard-export-ppt-bar" class="hidden flex flex-wrap items-center gap-2 bg-slate-100 border border-slate-300 rounded-xl p-2">
+          <span class="text-[10px] font-black uppercase text-slate-600 px-1.5">Presentasi:</span>
+          <button type="button" onclick="window.SIDIF_EXPORT.exportSlidePPT()" class="btn-compact px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg shadow-2xs flex items-center gap-1 cursor-pointer transition" title="Unduh Slide Presentasi PowerPoint (.pptx) sesuai filter wilayah aktif">
+            <span>📊 Export PPT (.pptx)</span>
+          </button>
+          <button type="button" onclick="window.SIDIF_EXPORT.openSlidePdfPreview()" class="btn-compact px-3 py-1.5 bg-slate-800 hover:bg-black text-white text-xs font-bold rounded-lg shadow-2xs flex items-center gap-1 cursor-pointer transition" title="Cetak / Simpan Slide PDF siap konversi PPT">
+            <span>📄 Export Slide PDF</span>
+          </button>
+          <button type="button" onclick="window.SIDIF_APP.openLivePresentationModal()" class="btn-compact px-3 py-1.5 bg-[#0F7A4F] hover:bg-[#0A5A39] text-white text-xs font-bold rounded-lg shadow-2xs flex items-center gap-1 cursor-pointer transition" title="Tautan Presentasi Dinamis Real-Time">
+            <span>🔗 Live Link PPT</span>
+          </button>
         </div>
       </div>
 
@@ -334,7 +431,8 @@
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs">
           <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Positif Rate (PR)</p>
           <p id="kpi-pr" class="text-2xl lg:text-3xl font-black text-slate-800 mt-1">7.5%</p>
-          <p id="kpi-sub-pr" class="text-[11px] text-amber-700 mt-1 font-semibold">17 Positif Kultur Lab</p>
+          <p id="kpi-sub-pr" class="text-[11px] text-amber-700 mt-1 font-semibold">17 Positif dari 227 Diperiksa Spesimen</p>
+          <p class="text-[10px] text-slate-500 mt-0.5">Total Diperiksa Spesimen: <strong id="kpi-total-spesimen" class="text-slate-800">227</strong></p>
         </div>
 
         <!-- 3. Case Fatality Rate (CFR) -->
@@ -440,11 +538,22 @@
             </div>
 
             <!-- Penjelasan Epidemiologi Bahasa Manusia -->
-            <div class="mt-4 p-3.5 bg-slate-50 rounded-lg border border-slate-200 text-xs text-slate-600 mb-8">
+            <div class="mt-4 p-3.5 bg-slate-50 rounded-lg border border-slate-200 text-xs text-slate-600 mb-3">
               <span class="font-bold text-slate-700 block mb-1">Keterangan Resmi Surveilans:</span>
-              <p id="card-region-explanation" class="leading-relaxed break-words whitespace-normal max-h-36 overflow-y-auto pr-1">
+              <p id="card-region-explanation" class="leading-relaxed break-words whitespace-normal max-h-28 overflow-y-auto pr-1">
                 Data kumulatif Jawa Timur mencakup 277 kasus difteri dengan 17 kasus konfirmasi lab kultur BBLKM yang tersebar di 10 Kabupaten/Kota, serta 4 kasus kematian (Tuban: 2, Gresik: 1, Sumenep: 1).
               </p>
+            </div>
+
+            <!-- Rincian Sebaran Kecamatan (Muncul Dinamis Saat Memilih Level Kab/Kota) -->
+            <div id="map-kecamatan-panel" class="hidden p-3 bg-emerald-50/70 rounded-lg border border-emerald-200 text-xs">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-black text-[#0F7A4F] uppercase tracking-wider text-[11px]">📍 Rincian Sebaran Per Kecamatan</span>
+                <span id="map-kecamatan-count" class="text-[10px] font-bold px-2 py-0.5 bg-white border border-emerald-300 rounded text-emerald-800">0 Kec</span>
+              </div>
+              <div id="map-kecamatan-list" class="max-h-36 overflow-y-auto space-y-1 text-[11px]">
+                <!-- Diisi dinamis oleh map.js -->
+              </div>
             </div>
           </div>
         </div>
@@ -1141,9 +1250,14 @@
             </div>
           </div>
 
-          <div class="bg-white border border-slate-200 p-3 rounded-lg text-xs text-slate-600 shadow-2xs">
-            <p class="font-bold text-slate-800 mb-1">Aturan Baku Imunisasi Kemenkes:</p>
-            <p>Usia <strong>s/d 18 bulan</strong> wajib minimal <strong>3x imunisasi</strong> untuk status <em>Lengkap</em>. Usia <strong>&gt;18 bulan s/d 5 tahun</strong> wajib minimal <strong>4x imunisasi</strong> untuk status <em>Lengkap</em>.</p>
+          <div class="bg-slate-100 border border-slate-300 p-3 rounded-lg text-xs text-slate-700 shadow-2xs">
+            <p class="font-bold text-slate-800 mb-1">Aturan Kelengkapan Imunisasi Berdasarkan Usia:</p>
+            <ul class="list-disc pl-4 space-y-0.5 text-[11px] text-slate-600">
+              <li>Usia <strong>s/d 18 bulan</strong>: minimal <strong>3 dosis</strong> &rarr; Lengkap</li>
+              <li>Usia <strong>&gt; 18 bulan s.d. 6 tahun</strong>: minimal <strong>4 dosis</strong> &rarr; Lengkap</li>
+              <li>Usia <strong>&gt; 6 tahun s.d. 7 tahun</strong>: minimal <strong>5 dosis</strong> &rarr; Lengkap</li>
+              <li>Usia <strong>7 tahun s.d. 11 tahun (&amp; dewasa)</strong>: minimal <strong>6 dosis</strong> &rarr; Lengkap</li>
+            </ul>
           </div>
         </div>
 
@@ -1154,6 +1268,9 @@
         </h3>
 
         <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+          <div class="p-2.5 bg-slate-100 border border-slate-300 rounded-lg text-[11px] text-slate-700">
+            <strong>Aturan Bagian V:</strong> Apabila <strong>Bagian V diisi</strong> (ada tanggal ambil atau hasil lab bukan "Tidak Periksa"), kasus otomatis masuk hitungan <em>"Diperiksa Spesimen"</em>. Jika <strong>Tgl Ambil</strong> diisi, maka <strong>Tgl Kirim wajib diisi</strong>.
+          </div>
           <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Tgl Ambil Spesimen Hidung</label>
@@ -1164,11 +1281,11 @@
               <input type="date" id="form-tgl-ambil-tenggorok" class="w-full h-11 px-3 bg-white border border-slate-300 rounded text-xs">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Tgl Kirim Spesimen Hidung</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tgl Kirim Spesimen Hidung <span class="text-rose-600 text-[10px]">*Wajib jika diambil</span></label>
               <input type="date" id="form-tgl-kirim-hidung" class="w-full h-11 px-3 bg-white border border-slate-300 rounded text-xs">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Tgl Kirim Spesimen Tenggorok</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tgl Kirim Spesimen Tenggorok <span class="text-rose-600 text-[10px]">*Wajib jika diambil</span></label>
               <input type="date" id="form-tgl-kirim-tenggorok" class="w-full h-11 px-3 bg-white border border-slate-300 rounded text-xs">
             </div>
           </div>
@@ -1410,7 +1527,7 @@
                   <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                   Daftar Identitas Kontak Erat Kasus (Form DIF-1 Halaman 3)
                 </span>
-                <p class="text-[11px] text-slate-500"><strong>Wajib diisi:</strong> Nama kontak dan Hubungan/Lingkungan tidak boleh kosong untuk melanjutkan simpan dokumen.</p>
+                <p class="text-[11px] text-slate-500"><strong>Wajib diisi:</strong> Nama kontak, Alamat kontak, dan Klasifikasi 4 kategori standar (Kontak Rumah, Kontak Sekolah/Kerja, Kontak Tetangga (KT), Kontak Bermain (KB)).</p>
               </div>
               <button type="button" onclick="window.SIDIF_APP.addContactRow()" class="px-3 py-1.5 bg-[#0F7A4F] hover:bg-emerald-700 text-white font-bold text-xs rounded-lg flex items-center gap-1 shadow-xs transition cursor-pointer">
                 <span>+ Tambah Kontak Erat</span>
@@ -1422,9 +1539,10 @@
                 <thead class="bg-slate-100 text-slate-700 font-bold uppercase text-[10px] tracking-wider border-b border-slate-300">
                   <tr>
                     <th class="p-2 text-center w-10">No</th>
-                    <th class="p-2 min-w-[160px]">Nama Kontak Erat <span class="text-red-600">*</span></th>
+                    <th class="p-2 min-w-[150px]">Nama Kontak Erat <span class="text-red-600">*</span></th>
                     <th class="p-2 w-20 text-center">Umur (Th)</th>
-                    <th class="p-2 min-w-[140px]">Hubungan / Lingkungan <span class="text-red-600">*</span></th>
+                    <th class="p-2 min-w-[170px]">Alamat Kontak <span class="text-red-600">*</span></th>
+                    <th class="p-2 min-w-[160px]">Kategori Kontak <span class="text-red-600">*</span></th>
                     <th class="p-2 min-w-[120px]">Gejala Sakit</th>
                     <th class="p-2 min-w-[130px]">Status Imunisasi</th>
                     <th class="p-2 min-w-[110px]">Profilaksis (Eritro)</th>
@@ -1531,10 +1649,16 @@
         <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
           <div>
             <h3 class="text-lg font-black text-slate-800">Daftar Rekam Kasus Difteri Individu (Form DIF-3)</h3>
-            <p class="text-xs text-slate-500">Master Data 53 Kolom Baku Format DIF-3 Kemenkes RI</p>
+            <p class="text-xs text-slate-500">Master Data 53 Kolom Baku Format DIF-3 Kemenkes RI • Laporan Rutin Bulanan &amp; Triwulanan</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <!-- Tombol Toggle Visibilitas Data Masking (Samarkan / Kelihatan) -->
+            <button type="button" id="btn-toggle-masking" onclick="window.SIDIF_APP.toggleDataMasking()" class="btn-compact h-10 px-3 bg-slate-900 hover:bg-black text-amber-300 border border-slate-700 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs transition" title="Beralih antara mode Samarkan dan Kelihatan (Pembukaan data penuh memerlukan kode akses Admin)">
+              <span id="masking-btn-icon">🔒</span>
+              <span id="masking-btn-label">Mode: Samarkan (Klik Buka)</span>
+            </button>
+
             <!-- Filter Wilayah di Tabel -->
             <select id="table-filter-region" onchange="window.SIDIF_APP.applyTableFilters()" class="h-10 px-2.5 border border-slate-300 rounded-lg text-xs font-bold bg-white">
               <option value="all">Semua Wilayah (Jawa Timur)</option>
@@ -1591,13 +1715,29 @@
               <option value="all">Semua Baris (277)</option>
             </select>
 
-            <!-- Selector Periode Triwulanan -->
+            <!-- Selector Periode Rutin Bulanan & Triwulanan DIF-3 -->
             <select id="export-triwulan-select" class="h-10 px-2.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-700 shadow-2xs">
               <option value="all">📅 Rekap 1 Tahun Penuh</option>
-              <option value="q1">Triwulan 1 (Jan - Mar)</option>
-              <option value="q2">Triwulan 2 (Apr - Jun)</option>
-              <option value="q3">Triwulan 3 (Jul - Sep)</option>
-              <option value="q4">Triwulan 4 (Okt - Des)</option>
+              <optgroup label="Laporan Rutin Bulanan (DIF-3 Bulanan)">
+                <option value="m1">Bulan Januari (M1-M5)</option>
+                <option value="m2">Bulan Februari (M5-M9)</option>
+                <option value="m3">Bulan Maret (M9-M13)</option>
+                <option value="m4">Bulan April (M14-M17)</option>
+                <option value="m5">Bulan Mei (M18-M22)</option>
+                <option value="m6">Bulan Juni (M23-M26)</option>
+                <option value="m7">Bulan Juli (M27-M30)</option>
+                <option value="m8">Bulan Agustus (M31-M35)</option>
+                <option value="m9">Bulan September (M36-M39)</option>
+                <option value="m10">Bulan Oktober (M40-M44)</option>
+                <option value="m11">Bulan November (M45-M48)</option>
+                <option value="m12">Bulan Desember (M49-M52)</option>
+              </optgroup>
+              <optgroup label="Laporan Triwulanan">
+                <option value="q1">Triwulan 1 (Jan - Mar)</option>
+                <option value="q2">Triwulan 2 (Apr - Jun)</option>
+                <option value="q3">Triwulan 3 (Jul - Sep)</option>
+                <option value="q4">Triwulan 4 (Okt - Des)</option>
+              </optgroup>
             </select>
 
             <!-- Export Excel Button -->
@@ -1648,212 +1788,333 @@
     <!-- ========================================================================= -->
     <main id="view-download-center" class="app-view hidden flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-5">
       
-      <!-- Header Banner Pusat Unduhan -->
-      <div class="bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white rounded-2xl p-6 shadow-md border border-emerald-800">
+      <!-- Header Banner Pusat Unduhan (Warna Keabuan Seragam & Profesional) -->
+      <div class="bg-slate-800 text-white rounded-2xl p-6 shadow-md border border-slate-700">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div class="flex items-center gap-2 mb-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span class="px-2.5 py-0.5 bg-emerald-400/20 text-emerald-300 font-bold text-[11px] rounded uppercase tracking-wider">Arsip Resmi Dinkes Jatim & Kemenkes RI</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+              <span class="px-2.5 py-0.5 bg-slate-700 text-slate-200 font-bold text-[11px] rounded uppercase tracking-wider">Arsip Resmi Dinkes Jatim &amp; Kemenkes RI</span>
             </div>
-            <h2 class="text-2xl font-black tracking-tight">Pusat Unduhan Dokumen, Juknis & Formulir Surveilans</h2>
-            <p class="text-xs text-emerald-200/80 max-w-2xl mt-1">Seluruh berkas resmi, petunjuk teknis nasional, formulir baku penyelidikan (Form DIF-1, DIF-2, DIF-3, DIF-4), instrumen kajian ORI, dan mikroplanning siap diunduh oleh Petugas Surveilans Kabupaten/Kota & Puskesmas.</p>
+            <h2 class="text-2xl font-black tracking-tight">Pusat Unduhan Dokumen, Juknis &amp; Laporan Rutin DIF-3</h2>
+            <p class="text-xs text-slate-300 max-w-2xl mt-1">Seluruh berkas resmi, laporan rutin bulanan DIF-3, indikator ketepatan waktu, formulir baku (DIF-1, DIF-2, DIF-3, DIF-4), instrumen ORI, dan mikroplanning dengan tampilan keabuan seragam.</p>
           </div>
-          <button onclick="window.SIDIF_APP.showView('dashboard')" class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5 border border-white/20">
+          <button onclick="window.SIDIF_APP.showView('dashboard')" class="btn-compact px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5 border border-slate-500 cursor-pointer">
             <span>&larr; Kembali ke Dashboard</span>
           </button>
         </div>
       </div>
 
-      <!-- Grid 4 Kategori Berkas -->
+      <!-- PANEL SIDE-BY-SIDE: LAPORAN RUTIN BULANAN DIF-3 & INDIKATOR KETEPATAN WAKTU (< 24 JAM) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-slate-100 border border-slate-300 rounded-xl p-5 shadow-2xs flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between pb-2.5 border-b border-slate-300 mb-3">
+              <div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide">Akses Cepat Laporan Bulanan DIF-3</h3>
+                <span class="text-[11px] text-slate-600">Tersedia rutin setiap bulan (Januari – Desember 2026)</span>
+              </div>
+              <span class="px-2 py-0.5 bg-slate-200 text-slate-700 text-[10px] font-bold rounded uppercase">DIF-3 Master</span>
+            </div>
+            <p class="text-xs text-slate-600 mb-3">Unduh rekapitulasi rutin bulanan Form DIF-3 atau buka dokumen template resmi DIF-3 berdampingan dengan indikator kepatuhan surveilans.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="download-dif3-month" class="btn-compact h-10 px-3 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-700">
+                <option value="all">Rekap 1 Tahun Penuh</option>
+                <option value="m1">Januari</option><option value="m2">Februari</option><option value="m3">Maret</option>
+                <option value="m4">April</option><option value="m5">Mei</option><option value="m6">Juni</option>
+                <option value="m7">Juli</option><option value="m8">Agustus</option><option value="m9">September</option>
+                <option value="m10">Oktober</option><option value="m11">November</option><option value="m12">Desember</option>
+              </select>
+              <button type="button" onclick="window.SIDIF_EXPORT.exportToExcel('all', document.getElementById('download-dif3-month').value)" class="btn-compact h-10 px-3.5 bg-slate-800 hover:bg-black text-white text-xs font-bold rounded-lg cursor-pointer">
+                Unduh DIF-3 Bulanan (.xlsx)
+              </button>
+              <a href="download/Form%20DIF-3_List%20Kasus%20Difteri%20Individu_Jatim_Master.xlsx" download class="btn-compact h-10 px-3 bg-slate-200 hover:bg-slate-300 text-slate-800 border border-slate-300 text-xs font-bold rounded-lg inline-flex items-center">
+                Template DIF-3 Master
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-100 border border-slate-300 rounded-xl p-5 shadow-2xs flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between pb-2.5 border-b border-slate-300 mb-3">
+              <div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide">Indikator Ketepatan Pelacakan &amp; Spesimen</h3>
+                <span class="text-[11px] text-slate-600">Standar Kinerja Surveilans Difteri Jawa Timur</span>
+              </div>
+              <span class="px-2 py-0.5 bg-slate-200 text-slate-700 text-[10px] font-bold rounded uppercase">Target &ge; 80%</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 bg-white border border-slate-300 rounded-lg">
+                <span class="text-[10px] text-slate-500 font-bold uppercase block">Pelacakan PE &lt;24 Jam</span>
+                <strong id="dl-indikator-pe" class="text-lg font-black text-emerald-700">94.2%</strong>
+              </div>
+              <div class="p-2.5 bg-white border border-slate-300 rounded-lg">
+                <span class="text-[10px] text-slate-500 font-bold uppercase block">Diperiksa Spesimen</span>
+                <strong id="dl-indikator-spesimen" class="text-lg font-black text-slate-800">227</strong>
+              </div>
+              <div class="p-2.5 bg-white border border-slate-300 rounded-lg">
+                <span class="text-[10px] text-slate-500 font-bold uppercase block">Positivity Rate</span>
+                <strong id="dl-indikator-pr" class="text-lg font-black text-red-700">7.5%</strong>
+              </div>
+            </div>
+          </div>
+          <span class="text-[10px] text-slate-500 italic">Ketepatan waktu &lt;24 jam dihitung dari selisih Tanggal Pelacakan dan Tanggal Penerimaan Laporan.</span>
+        </div>
+      </div>
+
+      <!-- Grid 4 Kategori Berkas (Warna Dokumen & Keterangan Keabuan Seragam) -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         
         <!-- KATEGORI 1: BUKU JUKNIS RESMI -->
-        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs flex flex-col justify-between">
+        <div class="bg-slate-100 border border-slate-300 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
           <div>
-            <div class="flex items-center gap-2 pb-3 border-b border-slate-100 mb-3">
-              <div class="w-8 h-8 rounded-lg bg-emerald-100 text-[#0F7A4F] flex items-center justify-center font-black text-sm">📘</div>
+            <div class="flex items-center gap-2 pb-3 border-b border-slate-300 mb-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center font-black text-sm">📘</div>
               <div>
                 <h3 class="text-sm font-bold text-slate-800">Petunjuk Teknis (Juknis) Nasional</h3>
-                <span class="text-[11px] text-slate-400">Pedoman Baku Kementerian Kesehatan RI</span>
+                <span class="text-[11px] text-slate-500">Pedoman Baku Kementerian Kesehatan RI</span>
               </div>
             </div>
 
-            <div class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl mb-3">
+            <div class="p-3.5 bg-slate-50 border border-slate-300 rounded-xl mb-3">
               <div class="flex justify-between items-start gap-2 mb-1">
                 <h4 class="text-xs font-bold text-slate-800">JUKNIS SURVEILANS DIFTERI 2023 (Kemenkes)</h4>
-                <span class="px-2 py-0.5 bg-emerald-200 text-emerald-900 font-bold text-[10px] rounded uppercase shrink-0">PDF • 6.8 MB</span>
+                <span class="px-2 py-0.5 bg-slate-200 text-slate-700 font-bold text-[10px] rounded uppercase shrink-0">PDF • 6.8 MB</span>
               </div>
               <p class="text-[11px] text-slate-600 leading-relaxed mb-3">Pedoman lengkap 147 halaman mengenai surveilans difteri, tata laksana kasus di fasyankes, penyelidikan kontak erat, tatalaksana profilaksis, dan respon kejadian luar biasa (KLB).</p>
-              <a href="download/JUKNIS%20SURVEILANS%20DIFTERI%202023.pdf" download class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0F7A4F] hover:bg-[#15803D] text-white text-xs font-bold rounded-lg shadow-2xs transition">
+              <a href="download/JUKNIS%20SURVEILANS%20DIFTERI%202023.pdf" download class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-700 hover:bg-slate-900 text-white text-xs font-bold rounded-lg shadow-2xs transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                 <span>Unduh Juknis Difteri 2023 (PDF)</span>
               </a>
             </div>
           </div>
-          <span class="text-[10px] text-slate-400 italic">Disahkan oleh Dirjen Pencegahan dan Pengendalian Penyakit (P2P) Kemenkes RI.</span>
+          <span class="text-[10px] text-slate-500 italic">Disahkan oleh Dirjen Pencegahan dan Pengendalian Penyakit (P2P) Kemenkes RI.</span>
         </div>
 
         <!-- KATEGORI 2: FORMULIR BAKU PENYELIDIKAN (DIF-1, DIF-2, DIF-3, DIF-4) -->
-        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs flex flex-col justify-between">
+        <div class="bg-slate-100 border border-slate-300 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
           <div>
-            <div class="flex items-center gap-2 pb-3 border-b border-slate-100 mb-3">
-              <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center font-black text-sm">📋</div>
+            <div class="flex items-center gap-2 pb-3 border-b border-slate-300 mb-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center font-black text-sm">📋</div>
               <div>
                 <h3 class="text-sm font-bold text-slate-800">Formulir Baku Penyelidikan Difteri (DIF)</h3>
-                <span class="text-[11px] text-slate-400">Form Standar Pelaporan Petugas Kabupaten / PKM</span>
+                <span class="text-[11px] text-slate-500">Form Standar Pelaporan Petugas Kabupaten / PKM</span>
               </div>
             </div>
 
             <div class="space-y-2 text-xs">
               <!-- DIF-1 -->
-              <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-2">
+              <div class="p-2.5 bg-slate-50 border border-slate-300 rounded-lg flex items-center justify-between gap-2">
                 <div>
                   <span class="font-bold text-slate-800 block">Form DIF-1: Formulir Penyelidikan Epidemiologi Difteri</span>
-                  <span class="text-[10px] text-slate-500">Format cetak baku 3 halaman penyelidikan suspek difteri</span>
+                  <span class="text-[10px] text-slate-600">Format cetak baku 3 halaman penyelidikan suspek difteri</span>
                 </div>
-                <a href="download/Form%20DIF-1_Formulir%20Penyelidikan%20Epidemiologi%20%20Difteri.pdf" download class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded text-[11px] shrink-0">
+                <a href="download/Form%20DIF-1_Formulir%20Penyelidikan%20Epidemiologi%20%20Difteri.pdf" download class="px-2.5 py-1 bg-slate-700 hover:bg-slate-900 text-white font-bold rounded text-[11px] shrink-0">
                   Unduh PDF
                 </a>
               </div>
 
               <!-- DIF-2 -->
-              <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-2">
+              <div class="p-2.5 bg-slate-50 border border-slate-300 rounded-lg flex items-center justify-between gap-2">
                 <div>
                   <span class="font-bold text-slate-800 block">Form DIF-2: Monitoring Harian Kontak Minum Kemoprofilaksis</span>
-                  <span class="text-[10px] text-slate-500">Format pemantauan 7 hari minum obat profilaksis kontak erat</span>
+                  <span class="text-[10px] text-slate-600">Format pemantauan 7 hari minum obat profilaksis kontak erat</span>
                 </div>
-                <a href="download/Form%20DIF-2_Monitoring%20Harian%20Kontak%20Erat%20Minum%20Kemoprofilaksis.xlsx" download class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded text-[11px] shrink-0">
+                <a href="download/Form%20DIF-2_Monitoring%20Harian%20Kontak%20Erat%20Minum%20Kemoprofilaksis.xlsx" download class="px-2.5 py-1 bg-slate-700 hover:bg-slate-900 text-white font-bold rounded text-[11px] shrink-0">
                   Unduh Excel
                 </a>
               </div>
 
               <!-- DIF-3 -->
-              <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-2">
+              <div class="p-2.5 bg-slate-50 border border-slate-300 rounded-lg flex items-center justify-between gap-2">
                 <div>
                   <span class="font-bold text-slate-800 block">Form DIF-3: List Kasus Difteri Individu Master Jatim</span>
-                  <span class="text-[10px] text-slate-500">Template rekapitulasi 53 kolom resmi Dinkes Provinsi Jatim</span>
+                  <span class="text-[10px] text-slate-600">Template rekapitulasi 53 kolom resmi Dinkes Provinsi Jatim</span>
                 </div>
-                <a href="download/Form%20DIF-3_List%20Kasus%20Difteri%20Individu_Jatim_Master.xlsx" download class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded text-[11px] shrink-0">
+                <a href="download/Form%20DIF-3_List%20Kasus%20Difteri%20Individu_Jatim_Master.xlsx" download class="px-2.5 py-1 bg-slate-700 hover:bg-slate-900 text-white font-bold rounded text-[11px] shrink-0">
                   Unduh Excel
                 </a>
               </div>
 
               <!-- DIF-4 -->
-              <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-2">
+              <div class="p-2.5 bg-slate-50 border border-slate-300 rounded-lg flex items-center justify-between gap-2">
                 <div>
                   <span class="font-bold text-slate-800 block">Form DIF-4: Permintaan Uji Spesimen ke BBLKM Surabaya</span>
-                  <span class="text-[10px] text-slate-500">Form pengantar spesimen usap hidung & tenggorokan</span>
+                  <span class="text-[10px] text-slate-600">Form pengantar spesimen usap hidung &amp; tenggorokan</span>
                 </div>
-                <a href="download/Form%20DIF-4_Formulir%20Permintaan%20Pemeriksaan%20Spesimen%20Difteri.pdf" download class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded text-[11px] shrink-0">
+                <a href="download/Form%20DIF-4_Formulir%20Permintaan%20Pemeriksaan%20Spesimen%20Difteri.pdf" download class="px-2.5 py-1 bg-slate-700 hover:bg-slate-900 text-white font-bold rounded text-[11px] shrink-0">
                   Unduh PDF
                 </a>
               </div>
             </div>
           </div>
-          <span class="text-[10px] text-slate-400 italic mt-2">Disediakan untuk kemudahan operasional surveilans di 38 Kabupaten/Kota.</span>
+          <span class="text-[10px] text-slate-500 italic mt-2">Disediakan untuk kemudahan operasional surveilans di 38 Kabupaten/Kota.</span>
         </div>
 
         <!-- KATEGORI 3: INSTRUMEN KAJIAN EPIDEMIOLOGI ORI -->
-        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs flex flex-col justify-between">
+        <div class="bg-slate-100 border border-slate-300 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
           <div>
-            <div class="flex items-center gap-2 pb-3 border-b border-slate-100 mb-3">
-              <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center font-black text-sm">📑</div>
+            <div class="flex items-center gap-2 pb-3 border-b border-slate-300 mb-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center font-black text-sm">📑</div>
               <div>
                 <h3 class="text-sm font-bold text-slate-800">Instrumen Kajian Epidemiologi ORI</h3>
-                <span class="text-[11px] text-slate-400">Analisis Kebutuhan Outbreak Response Immunization</span>
+                <span class="text-[11px] text-slate-500">Analisis Kebutuhan Outbreak Response Immunization</span>
               </div>
             </div>
 
             <div class="space-y-2 text-xs">
               <!-- Kajian Kab/Kota -->
-              <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-2">
+              <div class="p-2.5 bg-slate-50 border border-slate-300 rounded-lg flex items-center justify-between gap-2">
                 <div>
                   <span class="font-bold text-slate-800 block">Kajian Epidemiologi ORI Tingkat Kabupaten / Kota</span>
-                  <span class="text-[10px] text-slate-500">Instrumen penilaian risiko dan penetapan wilayah sasaran ORI</span>
+                  <span class="text-[10px] text-slate-600">Instrumen penilaian risiko dan penetapan wilayah sasaran ORI</span>
                 </div>
-                <a href="download/FINAL%20INSTRUMEN/Final%20Instrumen%20Kajian%20Epidemiologi%20ORI%20Difteri%20Kabupaten.xlsx" download class="px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded text-[11px] shrink-0">
+                <a href="download/FINAL%20INSTRUMEN/Final%20Instrumen%20Kajian%20Epidemiologi%20ORI%20Difteri%20Kabupaten.xlsx" download class="px-2.5 py-1 bg-slate-700 hover:bg-slate-900 text-white font-bold rounded text-[11px] shrink-0">
                   Unduh Excel
                 </a>
               </div>
 
               <!-- Kajian PKM -->
-              <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-2">
+              <div class="p-2.5 bg-slate-50 border border-slate-300 rounded-lg flex items-center justify-between gap-2">
                 <div>
                   <span class="font-bold text-slate-800 block">Kajian Epidemiologi ORI Tingkat Puskesmas / Kecamatan</span>
-                  <span class="text-[10px] text-slate-500">Format kajian mikro wilayah desa/kelurahan rawan</span>
+                  <span class="text-[10px] text-slate-600">Format kajian mikro wilayah desa/kelurahan rawan</span>
                 </div>
-                <a href="download/FINAL%20INSTRUMEN/Final%20Instrumen%20Kajian%20Epidemiologi%20ORI%20Difteri%20PKM%20atau%20Kec.xlsx" download class="px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded text-[11px] shrink-0">
+                <a href="download/FINAL%20INSTRUMEN/Final%20Instrumen%20Kajian%20Epidemiologi%20ORI%20Difteri%20PKM%20atau%20Kec.xlsx" download class="px-2.5 py-1 bg-slate-700 hover:bg-slate-900 text-white font-bold rounded text-[11px] shrink-0">
                   Unduh Excel
                 </a>
               </div>
 
               <!-- SCK & Summary -->
-              <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-2">
+              <div class="p-2.5 bg-slate-50 border border-slate-300 rounded-lg flex items-center justify-between gap-2">
                 <div>
                   <span class="font-bold text-slate-800 block">Form SCK ORI Difteri dan Summary Hasil Kajian</span>
-                  <span class="text-[10px] text-slate-500">Survei Cepat Komunitas (SCK) & Rekapitulasi Kajian</span>
+                  <span class="text-[10px] text-slate-600">Survei Cepat Komunitas (SCK) &amp; Rekapitulasi Kajian</span>
                 </div>
-                <a href="download/FINAL%20INSTRUMEN/Form%20SCK%20ORI%20Difteri%20dan%20summary%20hasil.xlsx" download class="px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded text-[11px] shrink-0">
+                <a href="download/FINAL%20INSTRUMEN/Form%20SCK%20ORI%20Difteri%20dan%20summary%20hasil.xlsx" download class="px-2.5 py-1 bg-slate-700 hover:bg-slate-900 text-white font-bold rounded text-[11px] shrink-0">
                   Unduh Excel
                 </a>
               </div>
             </div>
           </div>
-          <span class="text-[10px] text-slate-400 italic mt-2">Format instrumen final hasil workshop PD3I Dinas Kesehatan Provinsi.</span>
+          <span class="text-[10px] text-slate-500 italic mt-2">Format instrumen final hasil workshop PD3I Dinas Kesehatan Provinsi.</span>
         </div>
 
         <!-- KATEGORI 4: MIKROPLANNING ORI DIFTERI -->
-        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs flex flex-col justify-between">
+        <div class="bg-slate-100 border border-slate-300 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
           <div>
-            <div class="flex items-center gap-2 pb-3 border-b border-slate-100 mb-3">
-              <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-black text-sm">📊</div>
+            <div class="flex items-center gap-2 pb-3 border-b border-slate-300 mb-3">
+              <div class="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center font-black text-sm">📊</div>
               <div>
                 <h3 class="text-sm font-bold text-slate-800">Formulir Mikroplanning ORI Difteri</h3>
-                <span class="text-[11px] text-slate-400">Perencanaan Sasaran, Pos, Vaksin & Logistik</span>
+                <span class="text-[11px] text-slate-500">Perencanaan Sasaran, Pos, Vaksin &amp; Logistik</span>
               </div>
             </div>
 
             <div class="space-y-2 text-xs">
               <!-- Mikroplanning Provinsi -->
-              <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-2">
+              <div class="p-2.5 bg-slate-50 border border-slate-300 rounded-lg flex items-center justify-between gap-2">
                 <div>
                   <span class="font-bold text-slate-800 block">Form Mikroplanning ORI Tingkat Provinsi</span>
-                  <span class="text-[10px] text-slate-500">Kebutuhan logistik vaksin DPT-HB-Hib, DT, Td & ADS</span>
+                  <span class="text-[10px] text-slate-600">Kebutuhan logistik vaksin DPT-HB-Hib, DT, Td &amp; ADS</span>
                 </div>
-                <a href="download/Mikroplaning/V1,Final%20Form%20Mikroplanning%20ORI%20Difteri_Provinsi.xlsx" download class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded text-[11px] shrink-0">
+                <a href="download/Mikroplaning/V1,Final%20Form%20Mikroplanning%20ORI%20Difteri_Provinsi.xlsx" download class="px-2.5 py-1 bg-slate-700 hover:bg-slate-900 text-white font-bold rounded text-[11px] shrink-0">
                   Unduh Excel
                 </a>
               </div>
 
               <!-- Mikroplanning Kab/Kota -->
-              <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-2">
+              <div class="p-2.5 bg-slate-50 border border-slate-300 rounded-lg flex items-center justify-between gap-2">
                 <div>
                   <span class="font-bold text-slate-800 block">Form Mikroplanning ORI Tingkat Kabupaten / Kota</span>
-                  <span class="text-[10px] text-slate-500">Distribusi sasaran puskesmas, pos vaksin & nakes pelaksana</span>
+                  <span class="text-[10px] text-slate-600">Distribusi sasaran puskesmas, pos vaksin &amp; nakes pelaksana</span>
                 </div>
-                <a href="download/Mikroplaning/V1.Final%20Form%20Mikroplanning%20ORI%20Difteri_Kabupaten.xlsx" download class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded text-[11px] shrink-0">
+                <a href="download/Mikroplaning/V1.Final%20Form%20Mikroplanning%20ORI%20Difteri_Kabupaten.xlsx" download class="px-2.5 py-1 bg-slate-700 hover:bg-slate-900 text-white font-bold rounded text-[11px] shrink-0">
                   Unduh Excel
                 </a>
               </div>
 
               <!-- Mikroplanning PKM -->
-              <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-2">
+              <div class="p-2.5 bg-slate-50 border border-slate-300 rounded-lg flex items-center justify-between gap-2">
                 <div>
                   <span class="font-bold text-slate-800 block">Form Mikroplanning ORI Tingkat Puskesmas</span>
-                  <span class="text-[10px] text-slate-500">Jadwal pelaksanaan posyandu, pos sekolah (BIAS) & sweeping</span>
+                  <span class="text-[10px] text-slate-600">Jadwal pelaksanaan posyandu, pos sekolah (BIAS) &amp; sweeping</span>
                 </div>
-                <a href="download/Mikroplaning/V1.Final%20Form%20Mikroplanning%20ORI%20Difteri_Puskesmas.xlsx" download class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded text-[11px] shrink-0">
+                <a href="download/Mikroplaning/V1.Final%20Form%20Mikroplanning%20ORI%20Difteri_Puskesmas.xlsx" download class="px-2.5 py-1 bg-slate-700 hover:bg-slate-900 text-white font-bold rounded text-[11px] shrink-0">
                   Unduh Excel
                 </a>
               </div>
             </div>
           </div>
-          <span class="text-[10px] text-slate-400 italic mt-2">Template V1 Final resmi siap isi untuk pelaksanaan Outbreak Response.</span>
+          <span class="text-[10px] text-slate-500 italic mt-2">Template V1 Final resmi siap isi untuk pelaksanaan Outbreak Response.</span>
         </div>
 
       </div>
 
+    </main>
+
+
+    <!-- ========================================================================= -->
+    <!-- 4C. VIEW: PORTAL EDUKASI PUBLIK DIFTERI (TERBUKA UNTUK MASYARAKAT UMUM)   -->
+    <!-- ========================================================================= -->
+    <main id="view-edukasi" class="app-view hidden flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-5">
+      <div class="bg-gradient-to-r from-[#064E3B] via-[#0A5A39] to-[#0F7A4F] text-white rounded-2xl p-6 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="px-2.5 py-0.5 bg-white/15 text-emerald-100 text-[11px] font-bold rounded uppercase tracking-wider">Portal Informasi Kesehatan Masyarakat • Akses Terbuka</span>
+            <h2 class="text-2xl font-black mt-2">Mengenal Difteri: Gejala, Pencegahan &amp; Imunisasi Lengkap</h2>
+            <p class="text-xs text-emerald-100/90 max-w-2xl mt-1">Halaman edukasi resmi Dinas Kesehatan Provinsi Jawa Timur bagi orang tua, guru sekolah, kader posyandu, dan masyarakat umum.</p>
+          </div>
+          <button onclick="window.SIDIF_APP.showView('dashboard')" class="btn-compact px-4 py-2 bg-white/15 hover:bg-white/25 text-white text-xs font-bold rounded-lg border border-white/25 cursor-pointer">
+            &larr; Kembali ke Dashboard
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-slate-100 border border-slate-300 rounded-xl p-5 space-y-2.5">
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-black text-lg">🩺</div>
+          <h3 class="text-base font-black text-slate-800">Kenali Gejala Dini Difteri</h3>
+          <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li>Demam ringan hingga sedang (&sim;38&deg;C) disertai lemas.</li>
+            <li>Nyeri tenggorokan saat menelan dan suara serak.</li>
+            <li>Muncul <strong>selaput putih keabu-abuan (pseudomembran)</strong> yang menempel kuat di tenggorokan atau hidung (mudah berdarah jika dikorek).</li>
+            <li>Pembengkakan kelenjar leher yang menyerupai leher sapi (<strong>Bullneck</strong>) pada kondisi berat.</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-100 border border-slate-300 rounded-xl p-5 space-y-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-lg">💉</div>
+          <h3 class="text-base font-black text-slate-800">Pencegahan Terbaik: Imunisasi</h3>
+          <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li><strong>Bayi (2, 3, 4 bulan):</strong> Imunisasi dasar DPT-HB-Hib (minimal 3 dosis).</li>
+            <li><strong>Batita (18 bulan):</strong> Lanjutan DPT-HB-Hib (mencapai 4 dosis).</li>
+            <li><strong>Anak SD Kelas 1 (&gt;6–7 th):</strong> Imunisasi DT saat BIAS (mencapai minimal 5 dosis).</li>
+            <li><strong>Anak SD Kelas 2 &amp; 5 (7–11 th):</strong> Imunisasi Td saat BIAS (mencapai minimal 6 dosis).</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-100 border border-slate-300 rounded-xl p-5 space-y-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-black text-lg">🏠</div>
+          <h3 class="text-base font-black text-slate-800">Jika Ada Tetangga / Keluarga Suspek</h3>
+          <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li>Segera bawa pasien ke Puskesmas atau RS terdekat untuk penanganan medis dan pemberian Anti Diphtheria Serum (ADS) sesuai indikasi dokter.</li>
+            <li>Semua <strong>Kontak Erat</strong> (serumah, teman kelas/kerja, tetangga dekat, teman bermain) wajib diperiksa petugas dan minum obat profilaksis selama 7 hari penuh tanpa putus.</li>
+            <li>Gunakan masker dan hindari berbagi alat makan sementara waktu.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="text-xs text-slate-600 space-y-1">
+          <p class="font-bold text-slate-800">Butuh Buku Pedoman Resmi?</p>
+          <p>Petugas, kader kesehatan, dan akademisi dapat mengunduh Pedoman Surveilans Difteri Kemenkes RI melalui Pusat Unduhan.</p>
+        </div>
+        <button type="button" onclick="window.SIDIF_APP.showView('download-center')" class="btn-compact px-4 py-2 bg-[#0F7A4F] hover:bg-[#0A5A39] text-white text-xs font-bold rounded-lg cursor-pointer">
+          Buka Pusat Unduhan &amp; Juknis &rarr;
+        </button>
+      </div>
     </main>
 
 
@@ -1896,27 +2157,76 @@
             </div>
           </div>
 
-          <!-- Pengaturan Identitas Sistem -->
+          <!-- Pengaturan Identitas Sistem & Kode Akses Masking -->
           <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-            <h4 class="text-sm font-bold text-slate-800">Pengaturan Identitas Layar Awal (Welcome Screen)</h4>
-            <p class="text-xs text-slate-600">Ubah teks nama sistem dan subjudul kapan saja tanpa mengubah kode program.</p>
+            <h4 class="text-sm font-bold text-slate-800">Pengaturan Identitas &amp; Kode Buka Penyamaran</h4>
+            <p class="text-xs text-slate-600">Atur kode otorisasi pembukaan data tersamar (default <code>@Sid1fKEY</code>) dan identitas sistem.</p>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kode Akses Buka Penyamaran (Data Masking)</label>
+              <input type="text" id="admin-mask-unlock-key" value="@Sid1fKEY" class="w-full h-11 px-3 bg-white border border-slate-300 rounded text-xs font-mono font-bold">
+              <span class="text-[11px] text-slate-500 mt-0.5 block">Diminta saat petugas mengklik tombol ubah mode "Samarkan" ke "Kelihatan".</span>
+            </div>
 
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Nama Utama Aplikasi</label>
-              <input type="text" id="admin-site-name" value="SIDIF" class="w-full h-11 px-3 bg-white border border-slate-300 rounded text-xs font-bold">
-              <span class="text-[11px] text-slate-400 mt-0.5 block">Dapat diubah menjadi "PUSATSIDIF" atau lainnya sewaktu-waktu.</span>
+              <input type="text" id="admin-site-name" value="E-SIDIF" class="w-full h-11 px-3 bg-white border border-slate-300 rounded text-xs font-bold">
             </div>
 
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Sub-Judul Resmi</label>
-              <input type="text" id="admin-site-subtitle" value="Sistem Data Imunisasi & Surveilans Difteri Jawa Timur" class="w-full h-11 px-3 bg-white border border-slate-300 rounded text-xs">
+              <input type="text" id="admin-site-subtitle" value="ELEKTRONIK SISTEM INFORMASI DIFTERI" class="w-full h-11 px-3 bg-white border border-slate-300 rounded text-xs">
             </div>
 
-            <button onclick="window.handleSaveSettingsAdmin()" class="w-full h-11 bg-slate-800 hover:bg-black text-white text-xs font-bold rounded shadow-xs">
-              Simpan Perubahan Identitas
+            <button onclick="window.handleSaveSettingsAdmin()" class="w-full h-11 bg-slate-800 hover:bg-black text-white text-xs font-bold rounded shadow-xs cursor-pointer">
+              Simpan Perubahan Pengaturan
             </button>
           </div>
 
+        </div>
+
+        <!-- ZONA BERBAHAYA: BERSIHKAN SEMUA DATA PERMANEN (KUNCI: @Sid1fKEY) -->
+        <div class="mt-6 p-4 bg-rose-50 border-2 border-rose-300 rounded-xl flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1 max-w-2xl">
+            <h4 class="text-sm font-black text-rose-900 flex items-center gap-1.5">
+              <span>⚠️ Zona Berbahaya: Bersihkan Semua Data Permanen</span>
+            </h4>
+            <p class="text-xs text-rose-800">Menghapus permanen seluruh data kasus, kontak erat, dan notifikasi di perangkat ini (menjadi 0 kasus bersih). Diperlukan konfirmasi peringatan dan kunci otorisasi khusus Admin.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="window.SIDIF_APP.openClearAllDataModal()" class="px-4 py-2.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-black rounded-lg shadow-sm cursor-pointer transition">
+              🗑️ Bersihkan Semua Data
+            </button>
+          </div>
+        </div>
+
+        <!-- TABEL DAFTAR AKUN, PASSWORD, LOGIN TERAKHIR & LOKASI LOGIN -->
+        <div class="mt-6 pt-4 border-t border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h4 class="text-sm font-bold text-slate-800">Daftar Akun, Password &amp; Riwayat Login Wilayah</h4>
+              <p class="text-[11px] text-slate-500">Menampilkan Username | Password | Login Terakhir | Lokasi Login (Deteksi otomatis non-paksa saat login).</p>
+            </div>
+            <button type="button" onclick="window.SIDIF_APP.toggleAdminPasswordsVisibility()" id="btn-toggle-admin-passwords" class="btn-compact px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold rounded-lg cursor-pointer">
+              👁️ Tampilkan Password
+            </button>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-lg max-h-72 overflow-y-auto">
+            <table class="w-full text-left text-xs border-collapse min-w-[720px]">
+              <thead class="bg-slate-800 text-white sticky top-0 text-[11px] uppercase">
+                <tr>
+                  <th class="p-2.5">Username</th>
+                  <th class="p-2.5">Wilayah / Peran</th>
+                  <th class="p-2.5">Password</th>
+                  <th class="p-2.5">Login Terakhir</th>
+                  <th class="p-2.5">Lokasi Login</th>
+                </tr>
+              </thead>
+              <tbody id="admin-accounts-activity-body" class="divide-y divide-slate-100 text-xs bg-white">
+                <!-- Diisi dinamis oleh app.js -->
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <!-- Buku Besar Audit Trail -->
@@ -1943,7 +2253,8 @@
 
     </main>
 
-  </div>
+    </div> <!-- END #app-content-area -->
+  </div> <!-- END #main-app-container -->
 
 
   <!-- ========================================================================= -->
@@ -2733,6 +3044,109 @@
         <div class="text-right pt-2">
           <button onclick="document.getElementById('modal-secret-authorship').classList.add('hidden')" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs cursor-pointer shadow-lg transition">Tutup Dokumen Bukti</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL OTORISASI BUKA PENYAMARAN DATA (DATA MASKING UNLOCK) -->
+  <div id="modal-mask-unlock" class="hidden no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs" onclick="if(event.target === this) this.classList.add('hidden')">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-slate-200 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-amber-700 bg-amber-100 px-2 py-0.5 rounded">Perlindungan Privasi Pasien</span>
+          <h3 class="text-base font-black text-slate-800 mt-1">Buka Penyamaran Data Sensitif</h3>
+        </div>
+        <button onclick="document.getElementById('modal-mask-unlock').classList.add('hidden')" class="btn-compact text-slate-400 hover:text-slate-700 font-bold text-sm cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Data identitas pasien (Nama, NIK, Alamat) sedang dalam mode <strong>Samarkan</strong> (<code>****</code> / <code>###</code>). Masukkan kode otorisasi Admin untuk menampilkan data secara utuh (mode <strong>Kelihatan</strong>).
+      </p>
+      <form onsubmit="event.preventDefault(); window.SIDIF_APP.submitMaskUnlock();" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kode Akses Admin</label>
+          <input type="password" id="input-mask-unlock-key" placeholder="Masukkan kode akses Admin..." class="w-full h-11 px-3 bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono font-bold">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="document.getElementById('modal-mask-unlock').classList.add('hidden')" class="btn-compact px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg cursor-pointer">Batal</button>
+          <button type="submit" class="btn-compact px-5 py-2 bg-[#0F7A4F] hover:bg-[#0A5A39] text-white text-xs font-bold rounded-lg cursor-pointer">🔓 Buka Data Penuh</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PERINGATAN KERAS: BERSIHKAN SEMUA DATA PERMANEN (@Sid1fKEY) -->
+  <div id="modal-clear-all-data" class="hidden no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs" onclick="if(event.target === this) this.classList.add('hidden')">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 border-2 border-rose-500 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between pb-3 border-b border-rose-200">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg font-black shrink-0">⚠️</span>
+          <div>
+            <span class="text-[10px] font-black uppercase tracking-wider text-rose-700">Peringatan Keamanan Tingkat Tinggi</span>
+            <h3 class="text-base font-black text-rose-900">Hapus Permanen Seluruh Data E-SIDIF</h3>
+          </div>
+        </div>
+        <button onclick="document.getElementById('modal-clear-all-data').classList.add('hidden')" class="btn-compact text-slate-400 hover:text-slate-700 font-bold text-sm cursor-pointer">✕</button>
+      </div>
+      <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-900 space-y-1.5">
+        <p class="font-black">TINDAKAN INI BERSIFAT PERMANEN DAN TIDAK DAPAT DIBATALKAN!</p>
+        <ul class="list-disc pl-4 space-y-1">
+          <li>Seluruh data kasus individu (Form DIF-3), data kontak erat, riwayat VOID, serta notifikasi lokal akan <strong>dihapus bersih menjadi 0 data</strong>.</li>
+          <li>Disarankan untuk mengunduh cadangan Excel terlebih dahulu sebelum membersihkan sistem.</li>
+        </ul>
+      </div>
+      <form onsubmit="event.preventDefault(); window.SIDIF_APP.confirmClearAllData();" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-800 mb-1">Masukkan Kunci Konfirmasi Penghapusan Permanen:</label>
+          <input type="password" id="input-clear-all-key" placeholder="Ketik kunci keamanan Admin..." class="w-full h-11 px-3 bg-white border-2 border-rose-300 rounded-lg text-xs font-mono font-bold focus:border-rose-600">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="document.getElementById('modal-clear-all-data').classList.add('hidden')" class="btn-compact px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg cursor-pointer">Batalkan</button>
+          <button type="submit" class="btn-compact px-5 py-2 bg-rose-700 hover:bg-rose-800 text-white text-xs font-black rounded-lg cursor-pointer">🗑️ Ya, Hapus Permanen Semua Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PREVIEW & EXPORT SLIDE PDF (KHUSUS LOGIN) -->
+  <div id="modal-slide-preview" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/80 p-3 sm:p-6 backdrop-blur-xs" onclick="if(event.target === this) window.SIDIF_EXPORT.closeSlidePdfPreview()">
+    <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+      <div class="no-print sticky top-0 z-30 bg-slate-900 text-white px-5 py-3 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">Mode Export Presentasi Pimpinan</span>
+          <h3 class="text-sm font-black">Pratinjau Slide PDF (Siap Konversi PowerPoint)</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.SIDIF_EXPORT.exportSlidePPT()" class="btn-compact px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg cursor-pointer">📊 Unduh Langsung .PPTX</button>
+          <button type="button" onclick="window.SIDIF_EXPORT.printSlidePdf()" class="btn-compact px-4 py-1.5 bg-[#0F7A4F] hover:bg-emerald-600 text-white text-xs font-bold rounded-lg cursor-pointer">🖨️ Cetak / Simpan PDF</button>
+          <button type="button" onclick="window.SIDIF_EXPORT.closeSlidePdfPreview()" class="btn-compact px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold rounded-lg cursor-pointer">Tutup</button>
+        </div>
+      </div>
+      <div id="slide-preview-pages" class="p-6 space-y-6 bg-slate-100">
+        <!-- Diisi dinamis oleh export.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LIVE LINK PRESENTASI TERHUBUNG (KHUSUS LOGIN) -->
+  <div id="modal-live-link" class="hidden no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs" onclick="if(event.target === this) this.classList.add('hidden')">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 border border-slate-200 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Real-Time Presentation Sync</span>
+          <h3 class="text-base font-black text-slate-800 mt-1">Tautan Presentasi Terhubung (Live Link PPT)</h3>
+        </div>
+        <button onclick="document.getElementById('modal-live-link').classList.add('hidden')" class="btn-compact text-slate-400 hover:text-slate-700 font-bold text-sm cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Tautan di bawah ini bersifat dinamis mengikuti filter wilayah aktif (<strong id="live-link-region-label">Jawa Timur</strong>) dan selalu menampilkan angka terbaru setiap kali dibuka atau disegarkan.
+      </p>
+      <div class="p-3 bg-slate-100 border border-slate-300 rounded-lg space-y-2">
+        <label class="block text-[10px] font-bold uppercase text-slate-500">URL Tautan Presentasi Live:</label>
+        <input type="text" id="input-live-link-url" readonly class="w-full h-10 px-2.5 bg-white border border-slate-300 rounded text-xs font-mono text-slate-700">
+      </div>
+      <div class="flex flex-wrap justify-end gap-2 pt-1">
+        <button type="button" onclick="window.SIDIF_APP.copyLivePresentationLink()" class="btn-compact px-4 py-2 bg-slate-800 hover:bg-black text-white text-xs font-bold rounded-lg cursor-pointer">📋 Salin Tautan</button>
+        <button type="button" onclick="document.getElementById('modal-live-link').classList.add('hidden'); window.SIDIF_EXPORT.openSlidePdfPreview();" class="btn-compact px-4 py-2 bg-[#0F7A4F] hover:bg-[#0A5A39] text-white text-xs font-bold rounded-lg cursor-pointer">▶ Buka Mode Presentasi Live</button>
       </div>
     </div>
   </div>

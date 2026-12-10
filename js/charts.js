@@ -487,7 +487,7 @@ window.SIDIF_CHARTS = {
     // Update Banner ADS jika ada elemennya
     const adsEl = document.getElementById("kpi-ads-text");
     if (adsEl) {
-      const pAds = Math.round((adsYa / total) * 100);
+      const pAds = cases.length > 0 ? Math.round((adsYa / total) * 100) : 0;
       adsEl.innerText = `${adsYa} Kasus (${pAds}%) Diberi Terapi ADS | ${adsTidak} Tanpa ADS`;
     }
   },
@@ -546,9 +546,13 @@ window.SIDIF_CHARTS = {
     }
 
     const elSubtext = document.getElementById("contact-tracing-subtext");
-    if (elSubtext && tot > 0) {
-      const pctKr = ((kr / tot) * 100).toFixed(1);
-      elSubtext.innerHTML = `Kontak erat terbanyak berasal dari kontak serumah yaitu sebanyak <strong>${kr.toLocaleString('id-ID')} orang (${pctKr}%)</strong>`;
+    if (elSubtext) {
+      if (tot > 0) {
+        const pctKr = ((kr / tot) * 100).toFixed(1);
+        elSubtext.innerHTML = `Kontak erat terbanyak berasal dari kontak serumah yaitu sebanyak <strong>${kr.toLocaleString('id-ID')} orang (${pctKr}%)</strong>`;
+      } else {
+        elSubtext.innerHTML = `Belum ada kontak erat tercatat pada filter ini (0 orang)`;
+      }
     }
   },
 
