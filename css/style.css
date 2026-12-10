@@ -19,10 +19,15 @@
 
 /* Offline Defensive Fallback Styles (Anti-Blank & Anti-FOUC) */
 .hidden {
-  display: none !important;
+  display: none;
 }
 .app-view.hidden {
   display: none !important;
+}
+@media (min-width: 768px) {
+  #app-sidebar {
+    display: flex !important;
+  }
 }
 .flex {
   display: flex;
