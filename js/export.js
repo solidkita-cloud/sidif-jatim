@@ -432,89 +432,158 @@ window.SIDIF_EXPORT = {
       return;
     }
 
-    const rows = cases.map((c, idx) => {
-      const isPos = (c.hasilKultur === "Positif" || c.hasilKulturHidung === "Positif" || c.hasilKulturTenggorok === "Positif");
-      const isNeg = (c.hasilKultur === "Negatif" || (c.hasilKulturHidung === "Negatif" && c.hasilKulturTenggorok === "Negatif"));
-      const totK = parseInt(c.kontakRumah || c.kontakEratRumah || 0, 10) + parseInt(c.kontakSekolah || 0, 10) + parseInt(c.kontakTetangga || 0, 10) + parseInt(c.kontakBermain || 0, 10);
-      const totP = parseInt(c.profilaksisRumah || c.kontakEratProfilaksis || 0, 10) + parseInt(c.profilaksisSekolah || 0, 10) + parseInt(c.profilaksisTetangga || 0, 10) + parseInt(c.profilaksisBermain || 0, 10);
+    // Bangun Sheet "List Kasus" sesuai format baku Form DIF-3 Kemenkes/Dinkes
+    const aoa = Array.from({ length: 12 }, () => Array(53).fill(""));
 
-      return {
-        "No": idx + 1,
-        "Nomor Epidemiologi": c.noEpid || "-",
-        "Status Dokumen": (c.statusAdmin === "VOID" || c.isVoid) ? "VOID (Dibatalkan)" : "Aktif",
-        "Nama Lengkap Pasien": c.nama || "-",
-        "Pekerjaan": c.pekerjaan || "-",
-        "No. Telepon / WA": c.telepon || "-",
-        "Tinggi Badan (cm)": (c.tinggiBadan !== undefined && c.tinggiBadan !== null) ? c.tinggiBadan : "-",
-        "Berat Badan (kg)": (c.beratBadan !== undefined && c.beratBadan !== null) ? c.beratBadan : "-",
-        "Umur (Tahun)": c.umurTahun !== undefined ? c.umurTahun : "-",
-        "Umur (Bulan)": c.umurBulan !== undefined ? c.umurBulan : "-",
-        "Jenis Kelamin (L/P)": c.jenisKelamin || "-",
-        "Alamat (Desa/Kel./RT/RW)": c.alamat || "-",
-        "Kecamatan": c.kecamatan || "-",
-        "Kabupaten / Kota": c.kabupaten || "-",
-        "Provinsi": c.provinsi || "Jawa Timur",
-        "Tanggal Mulai Sakit (Onset)": c.tanggalOnset || "-",
-        "Gejala: Demam": c.demam ? "Ya" : "Tidak",
-        "Gejala: Nyeri Telan": c.nyeriMenelan ? "Ya" : "Tidak",
-        "Gejala: Leher Bengkak / Bullneck": c.bullneck ? "Ya" : "Tidak",
-        "Gejala: Pseudomembran": c.pseudomembran ? "Ya" : "Tidak",
-        "Gejala Lainnya": c.gejalaLain || "-",
-        "Riwayat DPT (Usia 2,3,4, 18 Bln)": c.dpt || "0",
-        "Riwayat DT (Kelas 1 SD/MI)": c.dt || "0",
-        "Riwayat Td (Kelas 2 & 5 SD/MI)": c.td || "0",
-        "Jumlah Dosis Vaksin Difteri (Otomatis)": c.totalDosis !== undefined ? c.totalDosis : 0,
-        "Status Imunisasi Kemenkes": c.statusImunisasi || "-",
-        "Tanggal Terakhir Vaksinasi": c.tanggalTerakhirVaksinasi || "-",
-        "Sumber Informasi Imunisasi": c.sumberImunisasi || "-",
-        "Sumber Laporan": c.sumberLaporan || "-",
-        "Tanggal Laporan Diterima": c.tanggalLaporanDiterima || "-",
-        "Tanggal Pelacakan Laporan (PE)": c.tanggalPelacakan || "-",
-        "Spesimen: Tanggal Ambil Hidung": c.tanggalAmbilHidung || c.tanggalAmbilSpesimen || "-",
-        "Spesimen: Tanggal Ambil Tenggorok": c.tanggalAmbilTenggorok || c.tanggalAmbilSpesimen || "-",
-        "Spesimen: Tanggal Kirim Hidung": c.tanggalKirimHidung || "-",
-        "Spesimen: Tanggal Kirim Tenggorok": c.tanggalKirimTenggorok || "-",
-        "Hasil Kultur Hidung": c.hasilKulturHidung || c.hasilKultur || "Pending",
-        "Hasil Kultur Tenggorok": c.hasilKulturTenggorok || c.hasilKultur || "Pending",
-        "Status Konfirmasi Lab": isPos ? "Positif" : (isNeg ? "Negatif" : "Pending"),
-        "Varian C. diphtheriae": c.varian || "-",
-        "Uji Toksigenitas": c.toksigenitas || "-",
-        "Ada Hubungan Epidemiologi": c.hubunganEpidemiologi ? "Ya" : "Tidak",
-        "Klasifikasi Difteri (Otomatis)": c.klasifikasiKlinis || "Suspek",
-        "Pemberian Antibiotik": c.antibiotik || "Tidak",
-        "Tanggal Pemberian Antibiotik": c.tanggalAntibiotik || "-",
-        "Obat Lainnya": c.obatLain || "-",
-        "Pemberian ADS": c.adsDiberikan ? "Ya" : "Tidak",
-        "Tanggal Pemberian ADS": c.tanggalADS || "-",
-        "Dosis Pemberian ADS (IU)": c.adsDosis || 0,
-        "Keadaan Akhir": c.keadaanAkhir || "Hidup / Sembuh",
-        "Riwayat Kontak Kasus 14 Hari": c.pernahKontakDifteri || "Tidak",
-        "Riwayat Bepergian Daerah KLB": c.pernahBepergianKlb || "Tidak",
-        "Jumlah Kontak Rumah (KR)": c.kontakRumah || c.kontakEratRumah || 0,
-        "Jumlah Kontak Sekolah/Kerja (KS)": c.kontakSekolah || 0,
-        "Jumlah Kontak Tetangga (KT)": c.kontakTetangga || 0,
-        "Jumlah Kontak Bermain (KB)": c.kontakBermain || 0,
-        "Total Kontak Erat Terlacak": totK,
-        "Profilaksis: Kontak Rumah": c.profilaksisRumah || c.kontakEratProfilaksis || 0,
-        "Profilaksis: Kontak Sekolah": c.profilaksisSekolah || 0,
-        "Profilaksis: Kontak Tetangga": c.profilaksisTetangga || 0,
-        "Profilaksis: Kontak Bermain": c.profilaksisBermain || 0,
-        "Total Kontak Diberi Profilaksis": totP,
-        "Keterangan Lain": c.keterangan || "-",
-        "Timeliness Investigation (<24 Jam)": c.timelinessPE || "< 24 Jam",
-        "Timeliness Specimen Collection (<48 Jam)": c.timelinessSpecimen || "< 48 Jam",
-        "NIK / Identitas": c.hasNoNik ? "Belum Ada NIK" : (c.nik || "-"),
-        "Minggu Epidemiologi (Week)": c.mingguEpid ? "M" + c.mingguEpid : "-"
-      };
+    aoa[0][0] = "Form DIF-3";
+    aoa[1][0] = "LIST KASUS DIFTERI INDIVIDU";
+    aoa[3][1] = "Tanggal Update :";
+    aoa[3][2] = { t: "d", v: new Date(), f: "TODAY()" };
+    aoa[4][1] = "Provinsi            :";
+    aoa[4][2] = specificRegion && specificRegion !== "all" ? specificRegion : "Jawa Timur";
+    aoa[5][1] = "Tahun";
+    aoa[5][2] = new Date().getFullYear();
+
+    // Baris 7 (index 6): Label singkat
+    const r7 = {
+      11: "Demam", 12: "Nyeri telan", 13: "Bullneck", 14: "Psudo",
+      15: "DPT 1-4", 16: "DT\n(Kelas 1 SD/MI)", 17: "Td\n(minimal Kelas 2 dan 5 SD/MI)", 20: "KIA",
+      24: "Hidung", 25: "Tenggorok", 26: "Hidung", 27: "Tenggorok", 28: "H", 29: "Tenggorok",
+      30: "Varian", 31: "Toksigen", 34: "AB", 35: "Tgl AB", 36: "ADS", 37: "Tgl ADS", 38: "Dosis ADS",
+      40: "KR", 41: "KS", 42: "KT", 43: "KB"
+    };
+    Object.entries(r7).forEach(([col, val]) => { aoa[6][Number(col)] = val; });
+
+    // Baris 8 (index 7): Header utama
+    const r8 = {
+      0: "No", 1: "Nomor Epidemiologi", 2: "N a m a", 3: "U m u r", 5: "Jenis kelamin (L/P)",
+      6: "Alamat (Desa/Kel./RT/RW)", 7: "Kecamatan", 8: "Kabupaten / Kota", 9: "Provinsi",
+      10: "Tgl mulai sakit (Sakit Tenggorok)", 11: "Gejala", 15: "Riwayat Imunisasi",
+      21: "Sumber Laporan", 22: "Tanggal Laporan Diterima", 23: "Tanggal Pelacakan Laporan",
+      24: "Spesimen", 32: "Ada Hubungan Epidemiologi dengan Kasus Difteri Positif (Kultur) ?",
+      33: "Klasifikasi Difteri\n(Otomatis)", 34: "Tatalaksana", 39: "Keadaan Akhir",
+      40: "Manajemen Kontak", 48: "Keterangan Lain", 49: "Timeliness Investigation",
+      50: "Timeliness Specimen Collection ", 51: "No2", 52: "Week"
+    };
+    Object.entries(r8).forEach(([col, val]) => { aoa[7][Number(col)] = val; });
+
+    // Baris 9 (index 8): Sub-header
+    const r9 = {
+      11: "Demam", 12: "Sakit Tenggorokan / Nyeri menelan (Faringitis, Tonsilitis, Laringitis)",
+      13: "Leher Bengkak / Bullneck / Stridor", 14: "Pseudomembran",
+      24: "Tanggal Ambil Spec", 26: "Tanggal Kirim Spec", 28: "Hasil Kultur",
+      30: "Varian C. diphtheriae (diisi jika hasil kultur positif)",
+      31: "Toksigenitas  (diisi jika hasil kultur positif)",
+      34: "Pemberian Antibiotik", 35: "Tanggal pemberian Antibiotik",
+      36: "Pemberian Anti Difteri Serum", 37: "Tanggal pemberian ADS", 38: "Dosis pemberian ADS",
+      40: "Jumlah", 44: "Jumlah kontak yang diberi profilaksis"
+    };
+    Object.entries(r9).forEach(([col, val]) => { aoa[8][Number(col)] = val; });
+
+    // Baris 10 (index 9): Detail sub-header
+    const r10 = {
+      3: "Thn", 4: "Bln",
+      15: "DPT\n(Usia 2,3,4, dan 18 Bulan)", 16: "DT\n(Kelas 1 SD/MI)",
+      17: "Td\n(minimal Kelas 2 dan 5 SD/MI)", 18: "Jumlah Dosis Vaksin Difteri (Otomatis)",
+      19: "Tanggal Terakhir Vaksinasi", 20: "Sumber Informasi",
+      24: "Hidung", 25: "Tenggorok", 26: "Hidung", 27: "Tenggorok", 28: "Hidung", 29: "Tenggorok",
+      40: "Kontak Rumah", 41: "Kontak Sekolah / Tempat Kerja", 42: "Kontak Tetangga", 43: "Kontak Bermain",
+      44: "Kontak Rumah", 45: "Kontak Sekolah / Tempat Kerja", 46: "Kontak Tetangga", 47: "Kontak Bermain"
+    };
+    Object.entries(r10).forEach(([col, val]) => { aoa[9][Number(col)] = val; });
+
+    // Baris 12 (index 11): Nomor kolom 1..49 (A12:AW12)
+    for (let i = 0; i < 49; i++) {
+      aoa[11][i] = i + 1;
+    }
+
+    // Baris 13+ (index 12+): Data Kasus
+    cases.forEach((c, idx) => {
+      const rNum = 13 + idx;
+      const tglAmbilHidung = c.tanggalAmbilHidung || c.tanggalAmbilSpesimen || "";
+      const tglAmbilTenggorok = c.tanggalAmbilTenggorok || c.tanggalAmbilSpesimen || "";
+      const hasilHidung = c.hasilKulturHidung || c.hasilKultur || "";
+      const hasilTenggorok = c.hasilKulturTenggorok || c.hasilKultur || "";
+
+      aoa.push([
+        idx + 1,
+        c.noEpid || "",
+        c.nama || "",
+        c.umurTahun !== undefined ? c.umurTahun : "",
+        c.umurBulan !== undefined ? c.umurBulan : "",
+        c.jenisKelamin || "",
+        c.alamat || "",
+        c.kecamatan || "",
+        c.kabupaten || "",
+        c.provinsi || "Jawa Timur",
+        c.tanggalOnset || "",
+        c.demam ? "Ya" : "Tidak",
+        c.nyeriMenelan ? "Ya" : "Tidak",
+        c.bullneck ? "Ya" : "Tidak",
+        c.pseudomembran ? "Ya" : "Tidak",
+        c.dpt !== undefined ? c.dpt : "Tidak Tahu",
+        c.dt !== undefined ? c.dt : "Tidak Tahu",
+        c.td !== undefined ? c.td : "Tidak Tahu",
+        { t: "s", f: `IF(AND(D${rNum}>10,P${rNum}="Tidak Tahu",Q${rNum}="Tidak Tahu",R${rNum}="Tidak Tahu"),"Unknown",IF(AND(D${rNum}>=7,D${rNum}<=10,P${rNum}="Tidak Tahu",Q${rNum}="Tidak Tahu"),"Unknown",IF(AND(D${rNum}<7,P${rNum}="Tidak Tahu"),"Unknown",(IF(P${rNum}=1,"1",IF(P${rNum}=2,"2",IF(P${rNum}=3,"3",IF(P${rNum}="Lengkap (4)","4",IF(P${rNum}="Tidak Pernah","0",))))))))+IF(Q${rNum}="Ya","1",IF(Q${rNum}="Tidak Pernah","0",IF(Q${rNum}="Tidak Tahu","0",IF(Q${rNum}="","0"))))+IF(R${rNum}=1,"1",IF(R${rNum}=2,"2",IF(R${rNum}=3,"3",IF(R${rNum}="Lebih dari 3","3",IF(R${rNum}="Tidak Pernah","0",IF(R${rNum}="Tidak Tahu","0",IF(R${rNum}="","0"))))))))` },
+        c.tanggalTerakhirVaksinasi || "",
+        c.sumberImunisasi || "",
+        c.sumberLaporan || "",
+        c.tanggalLaporanDiterima || "",
+        c.tanggalPelacakan || "",
+        tglAmbilHidung,
+        tglAmbilTenggorok,
+        c.tanggalKirimHidung || "",
+        c.tanggalKirimTenggorok || "",
+        hasilHidung,
+        hasilTenggorok,
+        c.varian || "",
+        c.toksigenitas || "",
+        c.hubunganEpidemiologi ? "Ya" : "Tidak",
+        { t: "s", f: `IF(OR(AND(ISBLANK(Y${rNum}),ISBLANK(Z${rNum}),ISBLANK(AC${rNum}),ISBLANK(AD${rNum}),NOT(AG${rNum}="Ya")),AND(OR(Y${rNum}<>"",Z${rNum}<>""),OR(AD${rNum}="Negatif",AD${rNum}="Negatif"),NOT(AG${rNum}="Ya"))),"Kompatibel Klinis",IF(AND((OR(Y${rNum}<>"",Z${rNum}<>"")),OR(AC${rNum}="Positif",AD${rNum}="Positif")),"Difteri Konfirmasi Lab",IF(OR(AND((OR(Y${rNum}<>"",Z${rNum}<>"")),OR(AND(AC${rNum}="Negatif",AD${rNum}="Negatif"),AND(AC${rNum}="Negatif",ISBLANK(AD${rNum})),AND(ISBLANK(AC${rNum}),AD${rNum}="Negatif")),AG${rNum}="Ya"),AND(ISBLANK(Y${rNum}),ISBLANK(Z${rNum}),ISBLANK(AC${rNum}),ISBLANK(AD${rNum}),AG${rNum}="Ya")),"Konfirmasi Hubungan Epidemiologi",IF(AND(OR(Y${rNum}<>"",Z${rNum}<>""),ISBLANK(AC${rNum}),ISBLANK(AD${rNum})),"Pending","Data Salah!"))))` },
+        c.antibiotik || "Tidak",
+        c.tanggalAntibiotik || "",
+        c.adsDiberikan ? "Ya" : "Tidak",
+        c.tanggalADS || "",
+        c.adsDosis || 0,
+        c.keadaanAkhir || "Hidup / Sembuh",
+        c.kontakRumah || c.kontakEratRumah || 0,
+        c.kontakSekolah || 0,
+        c.kontakTetangga || 0,
+        c.kontakBermain || 0,
+        c.profilaksisRumah || c.kontakEratProfilaksis || 0,
+        c.profilaksisSekolah || 0,
+        c.profilaksisTetangga || 0,
+        c.profilaksisBermain || 0,
+        c.keterangan || "",
+        { t: "n", f: `X${rNum}-W${rNum}` },
+        { t: "s", f: `IF(AND(AJ${rNum}>0,Y${rNum}>0,Z${rNum}>0,Y${rNum}<AJ${rNum},Z${rNum}<AJ${rNum}),"TRUE",IF(AND(AJ${rNum}>0,Y${rNum}>0,Z${rNum}="",Y${rNum}<AJ${rNum}),"TRUE",IF(AND(AJ${rNum}>0,Y${rNum}="",Z${rNum}>0,Z${rNum}<AJ${rNum}),"TRUE",IF(AND(ISBLANK(Y${rNum}),ISBLANK(Z${rNum})),"Sampel tidak diambil","FALSE"))))` },
+        c.hasNoNik ? "Belum Ada NIK" : (c.nik || ""),
+        { t: "n", f: `(WEEKNUM(K${rNum}))` }
+      ]);
     });
 
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "List Kasus Form DIF-3");
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    const mergeRefs = [
+      "A1:BA1", "A2:BA2",
+      "A8:A11", "B8:B11", "C8:C11", "D8:E9", "D10:D11", "E10:E11",
+      "F8:F11", "G8:G11", "H8:H11", "I8:I11", "J8:J11", "K8:K11",
+      "L8:O8", "L9:L11", "M9:M11", "N9:N11", "O9:O11",
+      "P8:U9", "P10:P11", "Q10:Q11", "R10:R11", "S10:S11", "T10:T11", "U10:U11",
+      "V8:V11", "W8:W11", "X8:X11",
+      "Y8:AF8", "Y9:Z9", "Y10:Y11", "Z10:Z11", "AA9:AB9", "AA10:AA11", "AB10:AB11",
+      "AC9:AD9", "AC10:AC11", "AD10:AD11", "AE9:AE11", "AF9:AF11",
+      "AG8:AG11", "AH8:AH11",
+      "AI8:AM8", "AI9:AI11", "AJ9:AJ11", "AK9:AK11", "AL9:AL11", "AM9:AM11",
+      "AN8:AN11",
+      "AO8:AV8", "AO9:AR9", "AO10:AO11", "AP10:AP11", "AQ10:AQ11", "AR10:AR11",
+      "AS9:AV9", "AS10:AS11", "AT10:AT11", "AU10:AU11", "AV10:AV11",
+      "AW8:AW11", "BA8:BA11"
+    ];
+    ws["!merges"] = mergeRefs.map(r => XLSX.utils.decode_range(r));
+    ws["!cols"] = Array.from({ length: 53 }, (_, i) => ({ wch: i === 2 || i === 6 ? 24 : (i === 1 ? 20 : 14) }));
 
-    // Format lebar kolom 53 Kolom & Garis Hitam Tegas POV 50th
-    const wscols = Object.keys(rows[0]).map(k => ({ wch: Math.max(k.length + 2, 12) }));
-    ws["!cols"] = wscols;
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "List Kasus");
     this.applyPov50ExcelStyling(ws, { hasGrandTotal: false });
 
     const wilayahLabel = specificRegion ? specificRegion.replace(/\s+/g, "_") : "Jawa_Timur";
@@ -522,7 +591,7 @@ window.SIDIF_EXPORT = {
     const fileName = `Form_DIF-3_${wilayahLabel}_${labelTriwulan}_${dateStr}.xlsx`;
     XLSX.writeFile(wb, fileName);
     
-    window.SIDIF_STORE.logAudit("USER_EXPORT", "EXPORT_EXCEL", `Mengunduh Form DIF-3 53 Kolom: ${fileName} (${rows.length} rekord)`);
+    window.SIDIF_STORE.logAudit("USER_EXPORT", "EXPORT_EXCEL", `Mengunduh Form DIF-3 Baku (List Kasus): ${fileName} (${cases.length} rekord)`);
   },
 
   // 2. Ekspor Bahan Paparan Presentasi (Ringkasan Indikator untuk Slide PowerPoint Sesuai Slide 1-9)
