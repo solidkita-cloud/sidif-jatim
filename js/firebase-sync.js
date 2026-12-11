@@ -102,7 +102,11 @@ window.SIDIF_CLOUD = {
         }
       }
     }, (error) => {
-      console.error("Firestore listener error:", error);
+      if (error && error.code === "permission-denied") {
+        console.warn("Firestore sinkronisasi dinonaktifkan (mode lokal aktif):", error.message);
+      } else {
+        console.error("Firestore listener error:", error);
+      }
     });
 
     // Pasang Listener Real-Time untuk Ruang Koordinasi & Chat Tim Difteri
